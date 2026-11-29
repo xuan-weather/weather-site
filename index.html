@@ -903,10 +903,7 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
             <button type="button" data-basemap="satellite">衛星</button>
           </div>
         </div>
-        <div class="xw-layer-section">
-          <span class="xw-layer-section-title">環境監測地圖</span>
-          <div class="xw-environment-status" id="xw-environment-status">空品與警戒資料載入中…</div>
-        </div>
+
         <div class="xw-layer-section xw-layer-options">
           <label><input type="checkbox" id="xw-boundary-toggle"> <span>行政區界線</span></label>
           <label><input type="checkbox" id="xw-station-label-toggle" checked> <span>測站名稱標籤</span></label>
@@ -932,6 +929,7 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
           <button type="button" data-rank="gust">陣風</button>
           <button type="button" data-rank="rain">雨量</button>
           <button type="button" data-rank="wind">風速</button>
+          <button type="button" data-rank="humidity">濕度</button>
         </div>
         <div id="xuan-ranking-list" class="xuan-ranking-list">等待測站資料載入</div>
         <p class="xuan-insight-note" id="xuan-ranking-note">依測站最新有效觀測值排序；非日累積或預報值。</p>
@@ -1621,6 +1619,24 @@ function xuanAqiLabel(value){
   if(n<=300)return '非常不健康';
   return '危害';
 }
+function syncRankingTabsForMapMetric(){
+  const groups={
+    temperature:['hot','lowland-cold','cold'],
+    gust:['gust'],
+    wind:['wind'],
+    rain:['rain'],
+    humidity:['humidity'],
+    aqi:[],
+    alerts:[]
+  };
+  const allowed=groups[mapMetric]||groups.temperature;
+  const buttons=Array.from(document.querySelectorAll('.xuan-rank-tabs [data-rank]'));
+  buttons.forEach(button=>{button.style.display=allowed.includes(button.dataset.rank)?'':'none';});
+  if(!allowed.includes(currentRanking)){
+    currentRanking=allowed[0]||'hot';
+  }
+  renderLiveRankings();
+}
 function setMapMetric(metric){
   const allowed=['temperature','rain','wind','gust','humidity','aqi','alerts'];
   mapMetric=allowed.includes(metric)?metric:'temperature';
@@ -1630,6 +1646,7 @@ function setMapMetric(metric){
   });
   updateMapLegend();
   drawMarkers();
+  syncRankingTabsForMapMetric();
 }
 function xuanSetEnvStatus(message){
   const node=document.getElementById('xw-environment-status');
@@ -2092,7 +2109,8 @@ const XUAN_RANK_CONFIG = {
   cold: { key: 'temperature', unit: '°C', descending: false },
   gust: { key: 'gust', unit: 'm/s', descending: true },
   rain: { key: 'rain', unit: 'mm', descending: true },
-  wind: { key: 'wind', unit: 'm/s', descending: true }
+  wind: { key: 'wind', unit: 'm/s', descending: true },
+  humidity: { key: 'humidity', unit: '%', descending: true }
 };
 
 function renderLiveRankings() {
@@ -2108,11 +2126,14 @@ function renderLiveRankings() {
         const altitudeLabel = cfg.showAltitude ? ` · 海拔 ${fmt(x.altitude, 0)} 公尺` : '';
         return `<div class="xuan-rank-row"><span class="xuan-rank-number">${i + 1}</span><div class="xuan-rank-station"><b>${safe(x.name)}</b><small>${location}${altitudeLabel}</small></div><span class="xuan-rank-value">${fmt(x[cfg.key], 1)} ${cfg.unit}</span></div>`;
       }).join('')
-    : '<div>目前沒有符合條件且具有效氣溫資料的測站</div>';
+    : '<div>目前沒有符合條件且具有效觀測資料的測站</div>';
   const note = document.getElementById('xuan-ranking-note');
-  if (note) note.textContent = cfg.showAltitude
-    ? '平地低溫排行：僅列入具有效氣溫資料且海拔 ≤ 200 公尺的測站；依最新觀測值排序。'
-    : '依測站最新有效觀測值排序；非日累積或預報值。';
+  if (note) {
+    const labels={temperature:'氣溫',gust:'陣風',wind:'風速',rain:'雨量',humidity:'相對濕度'};
+    note.textContent = cfg.showAltitude
+      ? '平地低溫排行：僅列入具有效氣溫資料且海拔 ≤ 200 公尺的測站；依最新觀測值排序。'
+      : (labels[cfg.key]||'觀測值')+'依測站最新有效觀測值排序；非預報值。';
+  }
   document.querySelectorAll('[data-rank]').forEach(b => b.classList.toggle('active', b.dataset.rank === currentRanking));
 }
 
