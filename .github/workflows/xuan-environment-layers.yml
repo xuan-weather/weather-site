@@ -113,7 +113,7 @@ jobs:
           url="https://data.moenv.gov.tw/api/v2/AQX_P_432?"+params
           req=urllib.request.Request(url,headers={"User-Agent":"XuanWeather/1.0"})
           with urllib.request.urlopen(req,timeout=30) as r: data=json.load(r)
-          source=data.get("records",data if isinstance(data,list) else [])
+          source=data if isinstance(data,list) else data.get("records",[])
           rows=[]
           for x in source:
             def pick(*keys):
