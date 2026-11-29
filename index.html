@@ -1184,14 +1184,14 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;padding-bottom:28px}
         <p class="xuan-insight-note" id="xuan-ranking-note">依測站最新有效觀測值排序；非日累積或預報值。</p>
       </div>
 
-      <div class="xw-tab-pane" id="tab-regions">
+      <div class="xw-tab-pane" id="tab-regions" data-section-id="xw-region-section">
         <div id="xuan-region-list" class="xuan-region-list">等待測站資料載入</div>
         <p class="xuan-insight-note">區域平均僅計入具有有效氣溫數值的測站。</p>
         <div id="xuan-weather-brief" class="xuan-weather-brief" style="margin-top:10px">等待測站資料載入</div>
         <div class="xuan-data-coverage" id="xuan-data-coverage">資料涵蓋率：等待計算</div>
       </div>
 
-      <div class="xw-tab-pane" id="tab-stations">
+      <div class="xw-tab-pane" id="tab-stations" data-section-id="xw-station-section">
         <div id="station-live-list"></div>
       </div>
     </section>
@@ -1215,6 +1215,7 @@ document.querySelectorAll('.xw-page-nav a').forEach(link=>{
   });
 });
 document.querySelectorAll('.xw-tab-pane').forEach(pane=>{
+  if (pane.dataset.sectionId) pane.id = pane.dataset.sectionId;
   const heading=document.createElement('h3');
   heading.textContent=pane.id==='tab-rankings'?'🏆 即時氣象排行':pane.id==='tab-regions'?'🧭 區域分析':'🔍 測站查詢';
   pane.prepend(heading);
