@@ -1217,7 +1217,7 @@ document.querySelectorAll('.xw-page-nav a').forEach(link=>{
 document.querySelectorAll('.xw-tab-pane').forEach(pane=>{
   if (pane.dataset.sectionId) pane.id = pane.dataset.sectionId;
   const heading=document.createElement('h3');
-  heading.textContent=pane.id==='tab-rankings'?'🏆 即時氣象排行':pane.id==='tab-regions'?'🧭 區域分析':'🔍 測站查詢';
+  heading.textContent=pane.id==='tab-rankings'?'🏆 即時氣象排行':pane.dataset.sectionId==='xw-region-section'?'🧭 區域分析':'🔍 測站查詢';
   pane.prepend(heading);
 });
 
