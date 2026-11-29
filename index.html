@@ -1638,7 +1638,8 @@ function xuanRenderAqi(payload){
   xuanAqiLoaded=count>0;
   const toggle=document.getElementById('xw-aqi-toggle');
   if(toggle&&toggle.checked)xuanAqiLayer.addTo(weatherMap);
-  xuanSetEnvStatus('空品測站 '+count+' 站｜資料更新 '+(payload?.updatedAt||'時間未提供'));
+  const warningCount=xuanAlertLayer?.getLayers?.().length||0;
+  xuanSetEnvStatus('氣象警戒 '+warningCount+' 項｜空品測站 '+count+' 站'+(count?'':'（需設定 MOENV_API_KEY）')+'｜空品資料 '+(payload?.updatedAt||'尚未同步'));
 }
 function xuanRenderAlerts(payload){
   if(!xuanAlertLayer||!window.L)return;
@@ -1666,7 +1667,8 @@ function xuanRenderAlerts(payload){
   xuanAlertsLoaded=count>0;
   const toggle=document.getElementById('xw-alert-toggle');
   if(toggle&&toggle.checked)xuanAlertLayer.addTo(weatherMap);
-  xuanSetEnvStatus('氣象警戒 '+count+' 項｜空品測站 '+(xuanAqiLayer.getLayers?.().length||0)+' 站｜警戒資料 '+(payload?.updatedAt||'時間未提供'));
+  const aqiCount=xuanAqiLayer.getLayers?.().length||0;
+  xuanSetEnvStatus('氣象警戒 '+count+' 項｜空品測站 '+aqiCount+' 站'+(aqiCount?'':'（需設定 MOENV_API_KEY）')+'｜警戒資料 '+(payload?.updatedAt||'時間未提供'));
 }
 async function loadXuanEnvironmentalLayers(){
   if(!weatherMap||!window.L)return;
