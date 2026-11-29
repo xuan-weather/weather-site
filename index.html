@@ -603,17 +603,7 @@ body:not(.light) .foot{border-color:#263a52;color:#8498b2!important}
   ===================================== -->
 
   <div class="foot">
-
     Xuan Weather｜台灣氣象監測中心
-
-    <br>
-
-    此頁即時數值與圖資以官方資料串接結果為準。
-
-    <br>
-
-    地圖資料來源：OpenStreetMap contributors；衛星影像：Esri、Maxar、Earthstar Geographics。
-
   </div>
 
 </main>
@@ -926,47 +916,6 @@ function ensureMapStyles() {
       .xuan-floating-legend-labels { font-size:9px; }
     }
 
-    #map-status {
-      display:flex;
-      flex-wrap:wrap;
-      justify-content:space-between;
-      gap:8px 16px;
-      width:100%;
-      padding:12px 2px 4px;
-      font-size:12px;
-      line-height:1.7;
-      opacity:.85;
-      box-sizing:border-box;
-    }
-
-    #station-stats {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:10px;
-      margin:14px 0 4px;
-    }
-
-    .station-stat {
-      padding:13px 10px;
-      border:1px solid var(--border,#8885);
-      border-radius:12px;
-      min-width:0;
-    }
-
-    .station-stat span {
-      display:block;
-      font-size:12px;
-      opacity:.7;
-      margin-bottom:5px;
-    }
-
-    .station-stat strong {
-      display:block;
-      font-size:21px;
-      font-weight:750;
-      overflow-wrap:anywhere;
-    }
-
     .xuan-station-dot {
       border:2px solid white;
       border-radius:50%;
@@ -1003,18 +952,6 @@ function ensureMapStyles() {
       #xuan-map {
         height:65vh !important;
         min-height:420px !important;
-      }
-
-      #station-stats {
-        gap:7px;
-      }
-
-      .station-stat {
-        padding:10px 7px;
-      }
-
-      .station-stat strong {
-        font-size:18px;
       }
 
       .xuan-map-controls button {
@@ -1080,24 +1017,6 @@ function setupMap() {
 
     <div id="xuan-map"></div>
 
-    <div id="map-status">
-      <span>正在載入測站資料…</span>
-    </div>
-
-    <div id="station-stats">
-      <div class="station-stat">
-        <span>整合測站總數</span>
-        <strong id="stat-total">--</strong>
-      </div>
-      <div class="station-stat">
-        <span>有效座標測站</span>
-        <strong id="stat-coordinate">--</strong>
-      </div>
-      <div class="station-stat">
-        <span>目前圖層有效資料</span>
-        <strong id="stat-values">--</strong>
-      </div>
-    </div>
   `;
 
   area.querySelectorAll('[data-map]').forEach(button => {
@@ -1584,23 +1503,6 @@ function drawMarkers() {
 
     marker.addTo(stationMarkers);
   });
-
-  const status = $('#map-status');
-
-  if (status) {
-    status.innerHTML = `
-      <span>地圖範圍內有效座標：<b>${valid.length.toLocaleString('zh-TW')}</b> 站</span>
-      <span>目前圖層有數值：<b>${withValue.length.toLocaleString('zh-TW')}</b> 站</span>
-    `;
-  }
-
-  const totalEl = $('#stat-total');
-  const coordinateEl = $('#stat-coordinate');
-  const valuesEl = $('#stat-values');
-
-  if (totalEl) totalEl.textContent = stations.length.toLocaleString('zh-TW');
-  if (coordinateEl) coordinateEl.textContent = valid.length.toLocaleString('zh-TW');
-  if (valuesEl) valuesEl.textContent = withValue.length.toLocaleString('zh-TW');
 
   if (gpsPosition && gpsMarker) {
     gpsMarker.setLatLng([gpsPosition.lat,gpsPosition.lon]);
