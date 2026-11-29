@@ -221,6 +221,92 @@ body:not(.light) .refresh-weather {
   box-shadow:none !important;
 }
 
+
+/* 品牌頂欄留白與手機版對齊優化 */
+header > .wrap.head {
+  width: min(1440px, calc(100% - 48px)) !important;
+  max-width: 1440px !important;
+  min-height: 82px;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: 12px 4px !important;
+  box-sizing: border-box;
+  gap: 16px;
+}
+header .brand {
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 12px;
+}
+header .brand .logo {
+  flex: 0 0 44px;
+}
+header .brand > div:last-child {
+  min-width: 0;
+}
+header .brand strong {
+  display: block;
+  line-height: 1.4;
+}
+header .brand small {
+  display: block;
+  line-height: 1.5;
+}
+header .head-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media(max-width:540px) {
+  header > .wrap.head {
+    width: calc(100% - 36px) !important;
+    min-height: 88px;
+    padding: 13px 2px !important;
+    gap: 10px;
+  }
+  header .brand {
+    flex: 1 1 0;
+    gap: 10px;
+  }
+  header .brand .logo {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 14px;
+    font-size: 22px;
+  }
+  header .brand strong {
+    font-size: 13px;
+    letter-spacing: 0;
+    line-height: 1.45;
+    white-space: normal;
+  }
+  header .brand small {
+    margin-top: 3px;
+    font-size: 8px;
+    letter-spacing: .12em;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  header .head-btn {
+    padding: 8px 10px !important;
+    font-size: 10px !important;
+    border-radius: 12px !important;
+  }
+}
+@media(max-width:370px) {
+  header > .wrap.head {
+    width: calc(100% - 28px) !important;
+    gap: 7px;
+  }
+  header .brand {gap:8px}
+  header .brand .logo {
+    width: 38px;height:38px;flex-basis:38px;
+  }
+  header .brand strong {font-size:12px}
+  header .brand small {font-size:7px;letter-spacing:.09em}
+  header .head-btn {padding:7px 8px !important;font-size:9px !important}
+}
+
 </style>
 
 
