@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1425">
-<meta name="description" content="Xuan Weather 台灣氣象監測中心｜全螢幕即時氣象觀測地圖">
+<meta name="description" content="Xuan Weather 台灣氣象監測中心｜即時氣象觀測與分析">
 <title>Xuan Weather｜台灣氣象監測中心</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -967,62 +967,16 @@ body.xw-map-fullscreen .xw-below-dashboard {display:block!important}
 
 
 
-  <!-- 地圖下方可捲動的即時氣象資訊卡片 -->
-  <!-- 地圖下方可捲動的即時氣象資訊卡片 -->
-  <section class="xw-below-dashboard" id="xw-below-dashboard" aria-label="地圖下方即時氣象資訊">
-    <button class="xw-scroll-cue" id="xw-scroll-cue" type="button">↓ 向下查看即時氣象資訊</button>
-    <header class="xw-dashboard-heading">
-      <h2>即時氣象資訊</h2>
-      <p>全台測站最新觀測摘要，往下滑動即可查看完整資訊</p>
-    </header>
-    <div class="xw-dashboard-block">
-      <h3>📊 全台觀測概況</h3>
-      <div class="xw-dashboard-grid" id="xw-dashboard-overview">
-        <div class="xw-dashboard-card"><div class="card-label">全台平均氣溫</div><div class="card-value">--°C</div></div>
-        <div class="xw-dashboard-card"><div class="card-label">有效氣溫測站</div><div class="card-value">-- 站</div></div>
-        <div class="xw-dashboard-card"><div class="card-label">有效雨量測站</div><div class="card-value">-- 站</div></div>
-        <div class="xw-dashboard-card"><div class="card-label">有效風速測站</div><div class="card-value">-- 站</div></div>
-      </div>
-    </div>
-    <div class="xw-dashboard-block">
-      <h3>🌡️ 全台即時極值</h3>
-      <div class="xw-dashboard-grid" id="xw-dashboard-extremes"><div class="xw-dashboard-card">等待測站資料載入</div></div>
-    </div>
-    <div class="xw-dashboard-block">
-      <h3>🧭 各區平均氣溫</h3>
-      <div class="xw-dashboard-grid xw-dashboard-regions" id="xw-dashboard-regions"><div class="xw-dashboard-card">等待測站資料載入</div></div>
-    </div>
-  </section>
+  <!-- 首頁即時氣象資訊 -->
+
 
 
   <section class="xw-map-section" aria-label="全台即時氣象地圖">
     <div class="xw-section-heading"><div><span>LIVE MAP</span><h2>全台即時氣象地圖</h2><p>點選測站查看即時觀測與歷史資訊，切換圖層掌握不同氣象要素。</p></div><a href="#xw-below-dashboard">返回氣象總覽 ↑</a></div>
-      <section class="xw-map-stage" id="xw-map-stage" aria-label="沉浸式即時氣象地圖">
+      <section class="xw-map-stage" id="xw-map-stage" aria-label="全台即時氣象地圖">
   <div id="xuan-map" role="application" aria-label="台灣即時氣象監測地圖"></div>
 
   <!-- 頂部精簡單行導覽膠囊 -->
-  <div class="xw-header-dock">
-    <div class="xw-glass xw-brand-pill">
-      <div class="xw-logo">🌦️</div>
-      <div class="xw-brand-text">
-        <strong>Xuan Weather</strong>
-        <span class="updated" role="status" aria-live="polite">● 正在連線</span>
-      </div>
-    </div>
-
-    <div class="xw-glass xw-actions-pill">
-      <button class="xw-icon-btn xw-refresh-btn" id="refresh-weather" type="button" title="重新整理" aria-label="重新整理天氣資料">
-        <svg class="xw-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M20 7v5h-5M4 17v-5h5"/>
-          <path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/>
-        </svg>
-      </button>
-      <button class="xw-icon-btn" id="theme" type="button" title="切換主題">☼</button>
-      <button class="xw-icon-btn xw-fullscreen-btn" id="xw-fullscreen-toggle" type="button" title="進入全螢幕地圖" aria-label="進入全螢幕地圖">⛶</button>
-      <button class="xw-icon-btn primary-pill" id="xw-drawer-toggle" type="button" aria-expanded="false">🏆 排行</button>
-    </div>
-  </div>
-
   <!-- 第二排：預設收合的所在地迷你膠囊 + 桌機版圖層切換 -->
   <div class="xw-sub-dock">
     <div class="xw-local-wrap" id="xw-local-wrap">
