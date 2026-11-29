@@ -200,6 +200,27 @@ body:not(.light) .refresh-weather {
   .top-grid > section:first-child .metric strong { font-size:20px; }
 }
 
+
+/* 全台觀測地圖：移除外層卡片框，只保留標題、圖層切換與地圖本體 */
+#weather-map.panel {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
+#weather-map.panel > .panel-head {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
+#weather-map .xuan-map-area {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
 </style>
 
 
