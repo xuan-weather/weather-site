@@ -784,6 +784,7 @@ body:not(.light) .xw-dashboard-region span { color:#9aadc5; }
 .xw-layer-options input{width:16px;height:16px;accent-color:#0891b2}
 .xw-layer-footnote{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:9px;line-height:1.5;color:var(--muted)}
 .xw-fullscreen-btn{font-size:21px!important;line-height:1}
+#xuan-map .leaflet-control-layers{display:none!important}
 .xw-map-stage.is-fullscreen{
   position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
   min-height:0!important;z-index:2147482000!important;border-radius:0!important;
@@ -1130,9 +1131,10 @@ function setupMapFullscreen() {
   const stage = $('#xw-map-stage');
   const button = $('#xw-fullscreen-toggle');
   if (!stage || !button) return;
+  let fallbackFullscreen = false;
 
   const sync = () => {
-    const active = document.fullscreenElement === stage || stage.classList.contains('is-fullscreen');
+    const active = document.fullscreenElement === stage || fallbackFullscreen;
     stage.classList.toggle('is-fullscreen', active);
     document.body.classList.toggle('xw-map-fullscreen', active);
     button.textContent = active ? '⤢' : '⛶';
@@ -1142,30 +1144,39 @@ function setupMapFullscreen() {
   };
 
   button.addEventListener('click', async () => {
-    const active = stage.classList.contains('is-fullscreen') || document.fullscreenElement === stage;
+    const active = document.fullscreenElement === stage || fallbackFullscreen;
     if (active) {
-      if (document.fullscreenElement && document.exitFullscreen) {
+      fallbackFullscreen = false;
+      if (document.fullscreenElement === stage && document.exitFullscreen) {
         try { await document.exitFullscreen(); } catch (e) {}
       }
-      stage.classList.remove('is-fullscreen');
-      document.body.classList.remove('xw-map-fullscreen');
       sync();
       return;
     }
-    stage.classList.add('is-fullscreen');
-    document.body.classList.add('xw-map-fullscreen');
     if (stage.requestFullscreen) {
-      try { await stage.requestFullscreen(); } catch (e) { /* iOS Safari 使用 fixed fallback */ }
+      try {
+        await stage.requestFullscreen();
+        fallbackFullscreen = false;
+      } catch (e) {
+        fallbackFullscreen = true; // iOS Safari 或受限環境使用 fixed fallback
+      }
+    } else {
+      fallbackFullscreen = true;
     }
     sync();
   });
 
-  document.addEventListener('fullscreenchange', sync);
-  document.addEventListener('webkitfullscreenchange', sync);
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement !== stage) fallbackFullscreen = false;
+    sync();
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (document.fullscreenElement !== stage) fallbackFullscreen = false;
+    sync();
+  });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !document.fullscreenElement) {
-      stage.classList.remove('is-fullscreen');
-      document.body.classList.remove('xw-map-fullscreen');
+      fallbackFullscreen = false;
       sync();
     }
   });
@@ -1477,7 +1488,10 @@ function initMap() {
   }
   let boundaryOverride = null;
   weatherMap.on('baselayerchange', event => {
-    toggleSatelliteBoundaries(boundaryOverride === null ? event.layer === esriSatelliteBaseLayer : boundaryOverride);
+    const visible = boundaryOverride === null ? event.layer === esriSatelliteBaseLayer : boundaryOverride;
+    toggleSatelliteBoundaries(visible);
+    const boundaryToggle = document.getElementById('xw-boundary-toggle');
+    if (boundaryToggle) boundaryToggle.checked = !!visible;
   });
   window.xuanSetMapBaseLayer = function(name) {
     const satellite = name === 'satellite';
@@ -1485,7 +1499,10 @@ function initMap() {
     const otherLayer = satellite ? osmBaseLayer : esriSatelliteBaseLayer;
     if (weatherMap.hasLayer(otherLayer)) weatherMap.removeLayer(otherLayer);
     if (!weatherMap.hasLayer(nextLayer)) nextLayer.addTo(weatherMap);
-    toggleSatelliteBoundaries(boundaryOverride === null ? satellite : boundaryOverride);
+    const boundariesVisible = boundaryOverride === null ? satellite : boundaryOverride;
+    toggleSatelliteBoundaries(boundariesVisible);
+    const boundaryToggle = document.getElementById('xw-boundary-toggle');
+    if (boundaryToggle) boundaryToggle.checked = !!boundariesVisible;
     document.querySelectorAll('.xw-layer-panel [data-basemap]').forEach(button => {
       button.classList.toggle('active', button.dataset.basemap === name);
     });
@@ -1493,6 +1510,8 @@ function initMap() {
   window.xuanSetBoundariesVisible = function(show) {
     boundaryOverride = !!show;
     toggleSatelliteBoundaries(boundaryOverride);
+    const boundaryToggle = document.getElementById('xw-boundary-toggle');
+    if (boundaryToggle) boundaryToggle.checked = boundaryOverride;
   };
   window.xuanSetStationLabelsVisible = function(show) {
     stationLabelsEnabled = !!show;
