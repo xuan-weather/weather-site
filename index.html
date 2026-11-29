@@ -814,7 +814,7 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
 .xuan-environment-popup strong{display:block;margin-bottom:4px;font-size:13px}
 .xuan-environment-popup small{display:block;color:#64758b;font-size:11px;line-height:1.55}
 .xuan-environment-popup .aqi-value{font-size:22px;font-weight:900}
-@media(max-width:760px){.xw-environment-options{grid-template-columns:1fr 1fr}.xw-environment-options label{padding:7px 6px;font-size:10px}}
+@media(max-width:760px){.xw-environment-switch{gap:4px}.xw-environment-switch button{font-size:9px;padding:7px 2px}}
 </style>
 </head>
 <body>
@@ -903,9 +903,10 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
         </div>
         <div class="xw-layer-section">
           <span class="xw-layer-section-title">環境與防災圖層</span>
-          <div class="xw-layer-options xw-environment-options">
-            <label><input type="checkbox" id="xw-alert-toggle"> <span>🚨 全台氣象警戒</span></label>
-            <label><input type="checkbox" id="xw-aqi-toggle"> <span>🌫️ 空氣品質 AQI</span></label>
+          <div class="xw-environment-switch" role="group" aria-label="環境地圖模式">
+            <button type="button" data-env-layer="base" class="active" aria-pressed="true">🌡️ 一般氣象</button>
+            <button type="button" data-env-layer="alerts" aria-pressed="false">🚨 氣象警戒</button>
+            <button type="button" data-env-layer="aqi" aria-pressed="false">🌫️ 空氣品質</button>
           </div>
           <div class="xw-environment-status" id="xw-environment-status">警戒與空品資料載入中…</div>
         </div>
@@ -1009,6 +1010,7 @@ let xuanAqiLayer = null;
 let xuanAlertLayer = null;
 let xuanAqiLoaded = false;
 let xuanAlertsLoaded = false;
+let activeEnvironmentLayer = 'base';
 
 const $ = selector => document.querySelector(selector);
 
@@ -1123,15 +1125,8 @@ function setupMap() {
     button.addEventListener('click', () => window.xuanSetMapBaseLayer?.(button.dataset.basemap));
   });
 
-  $('#xw-alert-toggle')?.addEventListener('change', event => {
-    if (!weatherMap || !xuanAlertLayer) return;
-    if (event.target.checked) xuanAlertLayer.addTo(weatherMap);
-    else weatherMap.removeLayer(xuanAlertLayer);
-  });
-  $('#xw-aqi-toggle')?.addEventListener('change', event => {
-    if (!weatherMap || !xuanAqiLayer) return;
-    if (event.target.checked) xuanAqiLayer.addTo(weatherMap);
-    else weatherMap.removeLayer(xuanAqiLayer);
+  document.querySelectorAll('.xw-environment-switch [data-env-layer]').forEach(button => {
+    button.addEventListener('click', () => setXuanEnvironmentLayer(button.dataset.envLayer));
   });
   $('#xw-boundary-toggle')?.addEventListener('change', event => {
     window.xuanSetBoundariesVisible?.(event.target.checked);
@@ -1617,6 +1612,20 @@ function xuanAqiLabel(value){
   if(n<=300)return '非常不健康';
   return '危害';
 }
+function setXuanEnvironmentLayer(mode){
+  activeEnvironmentLayer = ['base','alerts','aqi'].includes(mode) ? mode : 'base';
+  if(weatherMap){
+    if(xuanAlertLayer && weatherMap.hasLayer(xuanAlertLayer)) weatherMap.removeLayer(xuanAlertLayer);
+    if(xuanAqiLayer && weatherMap.hasLayer(xuanAqiLayer)) weatherMap.removeLayer(xuanAqiLayer);
+    if(activeEnvironmentLayer==='alerts' && xuanAlertLayer) xuanAlertLayer.addTo(weatherMap);
+    if(activeEnvironmentLayer==='aqi' && xuanAqiLayer) xuanAqiLayer.addTo(weatherMap);
+  }
+  document.querySelectorAll('.xw-environment-switch [data-env-layer]').forEach(button=>{
+    const active=button.dataset.envLayer===activeEnvironmentLayer;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',active?'true':'false');
+  });
+}
 function xuanSetEnvStatus(message){
   const node=document.getElementById('xw-environment-status');
   if(node)node.textContent=message;
@@ -1636,8 +1645,7 @@ function xuanRenderAqi(payload){
     count++;
   });
   xuanAqiLoaded=count>0;
-  const toggle=document.getElementById('xw-aqi-toggle');
-  if(toggle&&toggle.checked)xuanAqiLayer.addTo(weatherMap);
+  if(activeEnvironmentLayer==='aqi')setXuanEnvironmentLayer('aqi');
   const warningCount=xuanAlertLayer?.getLayers?.().length||0;
   xuanSetEnvStatus('氣象警戒 '+warningCount+' 項｜空品測站 '+count+' 站'+(count?'':'（等待空品資料同步）')+'｜空品資料 '+(payload?.updatedAt||'尚未同步'));
 }
@@ -1665,8 +1673,7 @@ function xuanRenderAlerts(payload){
     if(drew)count++;
   });
   xuanAlertsLoaded=count>0;
-  const toggle=document.getElementById('xw-alert-toggle');
-  if(toggle&&toggle.checked)xuanAlertLayer.addTo(weatherMap);
+  if(activeEnvironmentLayer==='alerts')setXuanEnvironmentLayer('alerts');
   const aqiCount=xuanAqiLayer.getLayers?.().length||0;
   xuanSetEnvStatus('氣象警戒 '+count+' 項｜空品測站 '+aqiCount+' 站'+(aqiCount?'':'（等待空品資料同步）')+'｜警戒資料 '+(payload?.updatedAt||'時間未提供'));
 }
