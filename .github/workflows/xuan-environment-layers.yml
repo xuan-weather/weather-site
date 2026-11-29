@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: xuan-environment-layers
+  cancel-in-progress: true
+
 jobs:
   update-environment-layers:
     runs-on: ubuntu-latest
@@ -59,7 +63,9 @@ jobs:
           alerts=[]
           feed=ET.fromstring(get("https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx"))
           entries=[x for x in feed.iter() if local(x.tag)=="entry"]
-          for entry in entries[:80]:
+          for entry in entries[:50]:
+              entry_title=value(entry,"title")
+              if not re.search(r"氣象|颱風|降雨|豪雨|強風|高溫|低溫|濃霧|天氣",entry_title): continue
               link=next((x.attrib.get("href") for x in entry.iter() if local(x.tag)=="link" and x.attrib.get("href")),None)
               if not link: continue
               try: cap=ET.fromstring(get(link))
