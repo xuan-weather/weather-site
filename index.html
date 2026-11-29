@@ -804,10 +804,200 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
   .xw-layer-grid button{font-size:9px}
 }
 
+
+/* Standard multi-section website layout — no immersive full-screen map */
+html,body {
+  width:100%;height:auto;min-height:100%;min-height:100dvh;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;scroll-behavior:smooth;
+  background:#07111f;
+}
+body {display:block;padding-bottom:32px}
+.xw-site-shell {position:relative;z-index:1000;width:min(1440px,calc(100% - 40px));margin:18px auto 0}
+.xw-site-shell .xw-header-dock {
+  position:relative;inset:auto;z-index:2;width:100%;min-height:62px;
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;border:1px solid rgba(126,164,202,.2);border-radius:17px;
+  background:rgba(11,25,42,.94);box-shadow:0 10px 28px rgba(0,0,0,.18);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+body.light .xw-site-shell .xw-header-dock {background:rgba(255,255,255,.96)}
+.xw-site-intro {
+  margin-top:13px;padding:20px 23px;border:1px solid rgba(89,160,211,.2);
+  border-radius:18px;background:linear-gradient(110deg,rgba(17,48,77,.98),rgba(12,30,52,.96) 60%,rgba(15,52,78,.92));
+  box-shadow:0 10px 28px rgba(0,0,0,.14);color:#eef7ff
+}
+.xw-site-kicker {display:flex;align-items:center;gap:8px;color:#70c8f4;font-size:9px;font-weight:900;letter-spacing:.16em}
+.xw-site-kicker span {width:7px;height:7px;border-radius:50%;background:#38dfa4;box-shadow:0 0 10px #38dfa4}
+.xw-site-intro-row {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.xw-site-intro h1 {margin:8px 0 4px;font-size:clamp(22px,3vw,30px);font-weight:900;letter-spacing:.01em}
+.xw-site-intro h1 span {margin-left:8px;color:#9bbbd5;font-size:.58em}
+.xw-site-intro p {margin:0;color:#a4bdd3;font-size:11px}
+.xw-site-status {padding:7px 0 7px 18px;border-left:1px solid rgba(151,190,220,.2);white-space:nowrap}
+.xw-site-status b,.xw-site-status span {display:block}
+.xw-site-status b {color:#b8e7ff;font-size:9px;letter-spacing:.12em}
+.xw-site-status span {margin-top:4px;color:#91abc1;font-size:10px}
+.xw-page-nav {
+  display:flex;align-items:center;gap:6px;margin:12px 0 16px;padding:6px;
+  overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+  border:1px solid rgba(126,164,202,.2);border-radius:14px;
+  background:rgba(14,29,47,.92);box-shadow:0 7px 20px rgba(0,0,0,.12)
+}
+.xw-page-nav::-webkit-scrollbar {display:none}
+.xw-page-nav a,.xw-page-nav button {
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-height:36px;padding:8px 15px;border:0;border-radius:9px;
+  background:transparent;color:#b8cce0;text-decoration:none;
+  font:750 12px 'Noto Sans TC',sans-serif;cursor:pointer
+}
+.xw-page-nav a:hover,.xw-page-nav button:hover {background:rgba(76,166,230,.12);color:#e9f6ff}
+.xw-page-nav a.active {background:linear-gradient(135deg,#147fc4,#126e9e);color:#fff}
+body.light .xw-page-nav {background:rgba(255,255,255,.94)}
+body.light .xw-page-nav a,body.light .xw-page-nav button {color:#425a73}
+.xw-below-dashboard {
+  position:relative;z-index:2;width:min(1440px,calc(100% - 40px));
+  margin:0 auto 18px;padding:22px 22px 28px;border:1px solid rgba(126,164,202,.2);
+  border-radius:18px;background:linear-gradient(180deg,#0d1d30,#091626);color:#e7f0fb
+}
+.xw-scroll-cue {display:none!important}
+.xw-dashboard-heading {margin-bottom:18px}
+.xw-dashboard-heading h2 {font-size:21px}
+.xw-dashboard-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.xw-dashboard-regions {grid-template-columns:repeat(5,minmax(0,1fr))}
+.xw-dashboard-card {border:1px solid rgba(123,164,199,.2);border-radius:14px;background:rgba(20,42,66,.82);color:#e6f1fc}
+.xw-map-section {width:min(1440px,calc(100% - 40px));margin:0 auto 24px}
+.xw-section-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 2px 12px}
+.xw-section-heading span {color:#65c4f2;font-size:9px;font-weight:900;letter-spacing:.16em}
+.xw-section-heading h2 {margin:3px 0 4px;color:#eaf4ff;font-size:19px;font-weight:900}
+.xw-section-heading p {margin:0;color:#91a9c1;font-size:10px}
+.xw-section-heading>a {flex:0 0 auto;color:#76c8f0;font-size:10px;text-decoration:none}
+.xw-map-stage {
+  position:relative!important;isolation:isolate;width:100%!important;
+  height:clamp(500px,68vh,760px)!important;height:clamp(500px,68dvh,760px)!important;
+  min-height:500px!important;max-height:760px;overflow:hidden;
+  margin:0 auto;border:1px solid rgba(105,161,204,.27);border-radius:18px;
+  box-shadow:0 14px 36px rgba(0,0,0,.2);background:#dfe9f3
+}
+#xuan-map {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1}
+.xw-map-stage .xw-header-dock {display:none!important}
+.xw-map-stage .xw-sub-dock {position:absolute!important;inset:0!important;width:100%;height:100%}
+.xw-map-stage .xw-local-wrap {position:absolute;top:12px!important;left:12px!important}
+.xw-map-stage .xw-floating-layer-control {position:absolute;top:auto!important;right:12px!important;bottom:64px!important;transform:none!important}
+.xw-map-stage .xw-drawer {position:absolute!important;top:12px!important;right:12px!important;bottom:auto!important;max-height:min(68%,560px)!important}
+.xw-map-stage .xw-bottom-bar {position:absolute!important;bottom:10px!important;left:50%!important;transform:translateX(-50%)!important}
+.xw-map-stage .xw-fullscreen-btn,#xw-fullscreen-toggle {display:none!important}
+.xw-map-stage.is-fullscreen {position:relative!important;inset:auto!important;width:100%!important;height:clamp(500px,68vh,760px)!important;z-index:auto!important;border-radius:18px!important}
+body.xw-map-fullscreen {overflow-y:auto!important}
+body.xw-map-fullscreen .xw-below-dashboard {display:block!important}
+@media(max-width:760px) {
+  .xw-site-shell {width:calc(100% - 20px);margin:10px auto 0}
+  .xw-site-shell .xw-header-dock {min-height:52px;padding:8px 9px;border-radius:14px}
+  .xw-site-shell .xw-brand-text strong {font-size:13px}
+  .xw-site-shell .xw-brand-text .updated {font-size:9px}
+  .xw-site-intro {margin-top:9px;padding:14px;border-radius:14px}
+  .xw-site-intro-row {align-items:center}
+  .xw-site-intro h1 {font-size:21px}
+  .xw-site-intro h1 span {display:block;margin:3px 0 0;font-size:12px}
+  .xw-site-intro p {font-size:9px;line-height:1.5}
+  .xw-site-status {padding-left:9px}
+  .xw-site-status b {font-size:7px}
+  .xw-site-status span {font-size:8px}
+  .xw-page-nav {margin:9px 0 12px;padding:5px;border-radius:12px}
+  .xw-page-nav a,.xw-page-nav button {min-height:34px;padding:7px 12px;font-size:11px}
+  .xw-below-dashboard,.xw-map-section {width:calc(100% - 20px)}
+  .xw-below-dashboard {padding:16px 12px 20px;border-radius:15px;margin-bottom:14px}
+  .xw-dashboard-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .xw-dashboard-regions {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xw-dashboard-card {min-height:88px;padding:11px;border-radius:12px}
+  .xw-dashboard-card .card-value {font-size:21px}
+  .xw-section-heading {align-items:flex-start}
+  .xw-section-heading h2 {font-size:17px}
+  .xw-section-heading p {max-width:270px;font-size:9px;line-height:1.5}
+  .xw-section-heading>a {font-size:9px;margin-top:16px}
+  .xw-map-stage {height:clamp(500px,68dvh,680px)!important;min-height:500px!important;border-radius:15px}
+  .xw-map-stage .xw-local-wrap {top:10px!important;left:10px!important;width:min(260px,calc(100% - 20px))}
+  .xw-map-stage .xw-floating-layer-control {bottom:58px!important;right:9px!important}
+  .xw-map-stage .xw-drawer {top:10px!important;right:9px!important;width:calc(100% - 18px)!important;max-height:62%!important}
+  .xw-map-stage .xw-bottom-bar {max-width:calc(100% - 16px)!important;bottom:8px!important}
+}
+@media(max-width:380px) {
+  .xw-site-status {display:none}
+  .xw-section-heading>a {display:none}
+}
+
 </style>
 </head>
 <body>
-  <section class="xw-map-stage" id="xw-map-stage" aria-label="沉浸式即時氣象地圖">
+  <header class="xw-site-shell">
+      <div class="xw-header-dock">
+    <div class="xw-glass xw-brand-pill">
+      <div class="xw-logo">🌦️</div>
+      <div class="xw-brand-text">
+        <strong>Xuan Weather</strong>
+        <span class="updated" role="status" aria-live="polite">● 正在連線</span>
+      </div>
+    </div>
+
+    <div class="xw-glass xw-actions-pill">
+      <button class="xw-icon-btn xw-refresh-btn" id="refresh-weather" type="button" title="重新整理" aria-label="重新整理天氣資料">
+        <svg class="xw-refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 7v5h-5M4 17v-5h5"/>
+          <path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/>
+        </svg>
+      </button>
+      <button class="xw-icon-btn" id="theme" type="button" title="切換主題">☼</button>
+          <button class="xw-icon-btn primary-pill" id="xw-drawer-toggle" type="button" aria-expanded="false">🏆 排行</button>
+    </div>
+  </div>
+    <section class="xw-site-intro">
+      <div class="xw-site-kicker"><span></span> ADVANCED WEATHER INTELLIGENCE · TAIWAN</div>
+      <div class="xw-site-intro-row">
+        <div><h1>Xuan Weather <span>台灣氣象監測中心</span></h1><p>即時觀測・環境監測・天氣分析，一站掌握全台天氣變化。</p></div>
+        <div class="xw-site-status"><b>LIVE OBSERVATION</b><span>全台氣象觀測網</span></div>
+      </div>
+    </section>
+    <nav class="xw-page-nav" aria-label="網站主要導覽">
+      <a class="active" href="#xw-below-dashboard">氣象總覽</a>
+      <a href="#xw-map-stage">即時地圖</a>
+      <button type="button" data-open-panel="rankings">即時排行</button>
+      <button type="button" data-open-panel="regions">區域分析</button>
+      <button type="button" data-open-panel="stations">測站查詢</button>
+    </nav>
+  </header>
+
+
+
+  <!-- 地圖下方可捲動的即時氣象資訊卡片 -->
+  <!-- 地圖下方可捲動的即時氣象資訊卡片 -->
+  <section class="xw-below-dashboard" id="xw-below-dashboard" aria-label="地圖下方即時氣象資訊">
+    <button class="xw-scroll-cue" id="xw-scroll-cue" type="button">↓ 向下查看即時氣象資訊</button>
+    <header class="xw-dashboard-heading">
+      <h2>即時氣象資訊</h2>
+      <p>全台測站最新觀測摘要，往下滑動即可查看完整資訊</p>
+    </header>
+    <div class="xw-dashboard-block">
+      <h3>📊 全台觀測概況</h3>
+      <div class="xw-dashboard-grid" id="xw-dashboard-overview">
+        <div class="xw-dashboard-card"><div class="card-label">全台平均氣溫</div><div class="card-value">--°C</div></div>
+        <div class="xw-dashboard-card"><div class="card-label">有效氣溫測站</div><div class="card-value">-- 站</div></div>
+        <div class="xw-dashboard-card"><div class="card-label">有效雨量測站</div><div class="card-value">-- 站</div></div>
+        <div class="xw-dashboard-card"><div class="card-label">有效風速測站</div><div class="card-value">-- 站</div></div>
+      </div>
+    </div>
+    <div class="xw-dashboard-block">
+      <h3>🌡️ 全台即時極值</h3>
+      <div class="xw-dashboard-grid" id="xw-dashboard-extremes"><div class="xw-dashboard-card">等待測站資料載入</div></div>
+    </div>
+    <div class="xw-dashboard-block">
+      <h3>🧭 各區平均氣溫</h3>
+      <div class="xw-dashboard-grid xw-dashboard-regions" id="xw-dashboard-regions"><div class="xw-dashboard-card">等待測站資料載入</div></div>
+    </div>
+  </section>
+
+
+  <section class="xw-map-section" aria-label="全台即時氣象地圖">
+    <div class="xw-section-heading"><div><span>LIVE MAP</span><h2>全台即時氣象地圖</h2><p>點選測站查看即時觀測與歷史資訊，切換圖層掌握不同氣象要素。</p></div><a href="#xw-below-dashboard">返回氣象總覽 ↑</a></div>
+      <section class="xw-map-stage" id="xw-map-stage" aria-label="沉浸式即時氣象地圖">
   <div id="xuan-map" role="application" aria-label="台灣即時氣象監測地圖"></div>
 
   <!-- 頂部精簡單行導覽膠囊 -->
@@ -942,8 +1132,7 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
   </div>
 
   </section>
-
-  <!-- 地圖下方可捲動的即時氣象資訊卡片 -->
+  </section>
   <section class="xw-below-dashboard" id="xw-below-dashboard" aria-label="地圖下方即時氣象資訊">
     <button class="xw-scroll-cue" id="xw-scroll-cue" type="button">↓ 向下查看即時氣象資訊</button>
     <header class="xw-dashboard-heading">
@@ -1124,7 +1313,6 @@ function setupMap() {
     if (root && !root.contains(event.target)) closeLayerPanel();
   });
 
-  setupMapFullscreen();
 }
 
 function setupMapFullscreen() {
@@ -1181,6 +1369,30 @@ function setupMapFullscreen() {
     }
   });
 }
+
+
+document.querySelectorAll('.xw-page-nav [data-open-panel]').forEach(button => {
+  button.addEventListener('click', () => {
+    const drawer = document.getElementById('xw-drawer');
+    const target = button.dataset.openPanel;
+    if (!drawer) return;
+    drawer.classList.add('open');
+    document.getElementById('xw-drawer-toggle')?.setAttribute('aria-expanded','true');
+    document.querySelectorAll('.xw-drawer-tabs [data-tab]').forEach(tab => {
+      const active = tab.dataset.tab === target;
+      tab.classList.toggle('active', active);
+    });
+    document.querySelectorAll('.xw-tab-pane').forEach(pane => {
+      pane.classList.toggle('active', pane.id === 'tab-' + target);
+    });
+    drawer.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+});
+document.querySelectorAll('.xw-page-nav a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.querySelectorAll('.xw-page-nav a').forEach(item => item.classList.toggle('active',item===link));
+  });
+});
 
 function loadCss(id, url) {
   return new Promise(resolve => {
