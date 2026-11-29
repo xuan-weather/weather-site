@@ -20,6 +20,7 @@ jobs:
   update-environment-layers:
     runs-on: ubuntu-latest
     env:
+      CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
       MOENV_API_KEY: ${{ secrets.MOENV_API_KEY }}
     steps:
       - name: Checkout
@@ -30,86 +31,67 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch active CWA warnings from NCDR CAP feed
+      - name: Fetch active CWA weather warnings
         run: |
           python - <<'PY'
-          import json, re, urllib.request, xml.etree.ElementTree as ET
+          import json, os, urllib.parse, urllib.request, xml.etree.ElementTree as ET
           from datetime import datetime, timezone
           from pathlib import Path
 
-          def get(url):
-              req=urllib.request.Request(url,headers={"User-Agent":"XuanWeather/1.0"})
-              with urllib.request.urlopen(req,timeout=25) as r: return r.read()
-
+          key=os.environ.get("CWA_API_KEY","")
+          if not key: raise SystemExit("CWA_API_KEY is missing; use the existing repository secret.")
+          query=urllib.parse.urlencode({"Authorization":key,"format":"XML"})
+          url="https://opendata.cwa.gov.tw/api/v1/rest/datastore/W-C0033-001?"+query
+          req=urllib.request.Request(url,headers={"User-Agent":"XuanWeather/1.0"})
+          with urllib.request.urlopen(req,timeout=30) as r: root=ET.fromstring(r.read())
           def local(tag): return tag.split("}")[-1].lower()
           def child(node,name):
-              return next((x for x in list(node) if local(x.tag)==name.lower()),None)
-          def value(node,name,default=""):
+              return next((x for x in node.iter() if local(x.tag)==name.lower()),None)
+          def value(node,name):
               x=child(node,name)
-              return (x.text or "").strip() if x is not None else default
-
-          now=datetime.now(timezone.utc)
-          county_centers={
-            "基隆市":[25.1276,121.7392],"臺北市":[25.0375,121.5637],"台北市":[25.0375,121.5637],
-            "新北市":[25.0120,121.4657],"桃園市":[24.9936,121.3010],"新竹市":[24.8138,120.9675],
-            "新竹縣":[24.8387,121.0177],"苗栗縣":[24.5602,120.8214],"臺中市":[24.1477,120.6736],
-            "台中市":[24.1477,120.6736],"彰化縣":[24.0757,120.5440],"南投縣":[23.9609,120.9719],
-            "雲林縣":[23.7092,120.4313],"嘉義市":[23.4801,120.4491],"嘉義縣":[23.4589,120.2919],
-            "臺南市":[22.9999,120.2269],"台南市":[22.9999,120.2269],"高雄市":[22.6273,120.3014],
+              return (x.text or "").strip() if x is not None else ""
+          centers={
+            "基隆市":[25.1276,121.7392],"臺北市":[25.0375,121.5637],"新北市":[25.0120,121.4657],
+            "桃園市":[24.9936,121.3010],"新竹市":[24.8138,120.9675],"新竹縣":[24.8387,121.0177],
+            "苗栗縣":[24.5602,120.8214],"臺中市":[24.1477,120.6736],"彰化縣":[24.0757,120.5440],
+            "南投縣":[23.9609,120.9719],"雲林縣":[23.7092,120.4313],"嘉義市":[23.4801,120.4491],
+            "嘉義縣":[23.4589,120.2919],"臺南市":[22.9999,120.2269],"高雄市":[22.6273,120.3014],
             "屏東縣":[22.5519,120.5487],"宜蘭縣":[24.7021,121.7378],"花蓮縣":[23.9872,121.6015],
-            "臺東縣":[22.7583,121.1444],"台東縣":[22.7583,121.1444],"澎湖縣":[23.5711,119.5793],
-            "金門縣":[24.4493,118.3767],"連江縣":[26.1605,119.9499]
+            "臺東縣":[22.7583,121.1444],"澎湖縣":[23.5711,119.5793],"金門縣":[24.4493,118.3767],
+            "連江縣":[26.1605,119.9499]
           }
+          now=datetime.now(timezone.utc)
           alerts=[]
-          feed=ET.fromstring(get("https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx"))
-          entries=[x for x in feed.iter() if local(x.tag)=="entry"]
-          for entry in entries[:50]:
-              entry_title=value(entry,"title")
-              if not re.search(r"氣象|颱風|降雨|豪雨|強風|高溫|低溫|濃霧|天氣",entry_title): continue
-              link=next((x.attrib.get("href") for x in entry.iter() if local(x.tag)=="link" and x.attrib.get("href")),None)
-              if not link: continue
-              try: cap=ET.fromstring(get(link))
-              except Exception: continue
-              if local(cap.tag)!="alert": continue
-              status=value(cap,"status","Actual")
-              msgtype=value(cap,"msgType","Alert")
-              if status.lower() not in ("actual","exercise") or msgtype.lower()=="cancel": continue
-              info_nodes=[x for x in list(cap) if local(x.tag)=="info"]
-              for info in info_nodes:
-                  sender=(value(info,"senderName") or value(cap,"sender")).strip()
-                  event=value(info,"event")
-                  if not (("氣象署" in sender) or ("CWA" in sender.upper()) or ("中央氣象署" in sender)): continue
-                  onset=value(info,"onset") or value(info,"effective") or value(cap,"sent")
-                  expires=value(info,"expires")
+          for location in [x for x in root.iter() if local(x.tag)=="location"]:
+              county=value(location,"locationName")
+              if not county: continue
+              for hazard in [x for x in location.iter() if local(x.tag)=="hazards"]:
+                  info=child(hazard,"info")
+                  valid=child(hazard,"validTime")
+                  if info is None: continue
+                  phenomenon=value(info,"phenomena")
+                  significance=value(info,"significance")
+                  start=value(valid,"startTime") if valid is not None else ""
+                  finish=value(valid,"endTime") if valid is not None else ""
                   try:
-                      exp=datetime.fromisoformat(expires.replace("Z","+00:00")) if expires else None
-                      if exp and exp < now: continue
+                      expiry=datetime.fromisoformat(finish.replace("Z","+00:00")) if finish else None
+                      if expiry and expiry < now: continue
                   except Exception: pass
-                  polygons=[]; centers=[]
-                  for area in [x for x in list(info) if local(x.tag)=="area"]:
-                      area_desc=value(area,"areaDesc")
-                      for poly in [x for x in list(area) if local(x.tag)=="polygon"]:
-                          points=[]
-                          for pair in (poly.text or "").split():
-                              bits=pair.split(",")
-                              if len(bits)==2:
-                                  try: points.append([float(bits[0]),float(bits[1])])
-                                  except ValueError: pass
-                          if len(points)>=3: polygons.append(points)
-                      for county,coord in county_centers.items():
-                          if county in area_desc and coord not in centers: centers.append(coord)
+                  if not phenomenon: continue
                   alerts.append({
-                    "identifier":value(cap,"identifier"),"event":event,
-                    "headline":value(info,"headline") or event,
-                    "description":value(info,"description"),
-                    "areaDesc":"、".join(dict.fromkeys(value(a,"areaDesc") for a in list(info) if local(a.tag)=="area")),
-                    "onset":onset,"expires":expires,"polygons":polygons,"centers":centers
+                    "identifier":county+"-"+phenomenon+"-"+start,
+                    "event":phenomenon,
+                    "headline":phenomenon+" "+significance,
+                    "description":"",
+                    "areaDesc":county,
+                    "onset":start,
+                    "expires":finish,
+                    "polygons":[],
+                    "centers":[centers[county]] if county in centers else []
                   })
-          # CAP feed can repeat the same identifier; retain only one active item.
-          unique={a["identifier"]:a for a in alerts if a["identifier"]}
-          payload={"updatedAt":datetime.now().astimezone().isoformat(timespec="seconds"),"alerts":list(unique.values())}
+          payload={"updatedAt":datetime.now().astimezone().isoformat(timespec="seconds"),"alerts":alerts}
           Path("data/weather-alerts.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
-          print("active CWA alerts:",len(payload["alerts"]))
+          print("active CWA county warnings:",len(alerts))
           PY
 
       - name: Fetch hourly MOENV AQI observations
