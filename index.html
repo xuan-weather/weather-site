@@ -311,7 +311,7 @@ header .head-btn {
 /* 全台觀測概況／即時極值／區域均溫儀表板 */
 .nationwide-overview{grid-column:1/-1;width:100%;display:grid;gap:26px;margin:8px 0 20px}
 .overview-group{width:100%;min-width:0}
-.overview-group h2{margin:0 0 13px;color:var(--text,#18263a);font-size:21px;line-height:1.35;font-weight:900}
+.overview-group h2{margin:0 0 13px;color:var(--text,#18263a);font-size:20px;line-height:1.35;font-weight:900}
 .overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .overview-card{min-width:0;min-height:142px;padding:17px 18px;border:1px solid var(--border,rgba(125,151,183,.22));border-radius:21px;background:var(--card,rgba(255,255,255,.94));box-shadow:0 8px 22px rgba(30,55,85,.055);display:flex;flex-direction:column;justify-content:center}
 .overview-label{color:var(--muted,#718198);font-size:14px;font-weight:800;line-height:1.45;margin-bottom:7px}
@@ -330,8 +330,8 @@ body:not(.light) .overview-card>strong{color:#f0f6ff}
 body:not(.light) .overview-card.extreme-card>b{color:#78c9f3}
 @media(max-width:540px){
  .nationwide-overview{gap:23px;margin:4px 0 16px}
- .overview-group h2{font-size:19px;margin-bottom:11px}
- .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .overview-group h2{font-size:18px;margin-bottom:11px}
+ .overview-grid{width:calc(100% + 32px);margin-left:-16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .overview-card{min-height:126px;padding:13px;border-radius:18px}
  .overview-label{font-size:12px;margin-bottom:7px}
  .overview-card>strong{font-size:26px}
