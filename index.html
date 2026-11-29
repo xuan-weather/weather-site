@@ -755,10 +755,12 @@ body:not(.light) .xw-dashboard-region span { color:#9aadc5; }
 }
 .xw-floating-layer-control>*{pointer-events:auto}
 .xw-layer-launcher{
-  display:flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--line);
-  border-radius:15px;color:var(--ink);font-size:12px;font-weight:900;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:9px;min-height:46px;padding:10px 15px;border:1px solid rgba(56,189,248,.55);
+  border-radius:15px;color:var(--ink);font-size:13px;font-weight:950;letter-spacing:.02em;
+  background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(224,242,254,.94));
+  box-shadow:0 5px 18px rgba(15,75,120,.2);
 }
-.xw-layer-launcher-icon{font-size:20px;line-height:1;color:var(--accent)}
+.xw-layer-launcher-icon{font-size:23px;font-weight:900;line-height:1;color:#1769a5}
 .xw-layer-launcher[aria-expanded="true"]{outline:2px solid rgba(56,189,248,.35)}
 .xw-layer-panel{
   display:none;width:min(276px,calc(100vw - 28px));max-height:min(70vh,620px);overflow:auto;
@@ -877,15 +879,15 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
 
     <div class="xw-floating-layer-control" id="xw-floating-layer-control">
       <button type="button" class="xw-glass xw-layer-launcher" id="xw-layer-toggle" aria-expanded="false" aria-controls="xw-layer-panel">
-        <span class="xw-layer-launcher-icon">☷</span><span>圖層</span>
+        <span class="xw-layer-launcher-icon" aria-hidden="true">☰</span><span>觀測功能</span>
       </button>
-      <section class="xw-glass xw-layer-panel" id="xw-layer-panel" aria-label="地圖功能圖層">
+      <section class="xw-glass xw-layer-panel" id="xw-layer-panel" aria-label="觀測功能選單">
         <div class="xw-layer-panel-head">
-          <div><strong>地圖圖層</strong><small>即時測站觀測</small></div>
+          <div><strong>觀測功能選單</strong><small>切換氣溫、雨量、風速、空品與警戒地圖</small></div>
           <button type="button" id="xw-layer-close" aria-label="關閉圖層面板">×</button>
         </div>
         <div class="xw-layer-section">
-          <span class="xw-layer-section-title">氣象觀測</span>
+          <span class="xw-layer-section-title">選擇觀測項目</span>
           <div class="xw-layer-grid" role="group" aria-label="氣象觀測圖層">
             <button type="button" data-map="temperature" class="active"><b>🌡️</b><span>氣溫</span></button>
             <button type="button" data-map="rain"><b>🌧️</b><span>雨量</span></button>
@@ -897,7 +899,7 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
           </div>
         </div>
         <div class="xw-layer-section">
-          <span class="xw-layer-section-title">地圖底圖</span>
+          <span class="xw-layer-section-title">地圖底圖樣式</span>
           <div class="xw-basemap-switch" role="group" aria-label="地圖底圖">
             <button type="button" data-basemap="street" class="active">街道</button>
             <button type="button" data-basemap="satellite">衛星</button>
