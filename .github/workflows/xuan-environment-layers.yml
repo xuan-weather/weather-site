@@ -11,6 +11,8 @@ permissions:
 jobs:
   update-environment-layers:
     runs-on: ubuntu-latest
+    env:
+      MOENV_API_KEY: ${{ secrets.MOENV_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -101,9 +103,7 @@ jobs:
           PY
 
       - name: Fetch hourly MOENV AQI observations
-        if: ${{ secrets.MOENV_API_KEY != '' }}
-        env:
-          MOENV_API_KEY: ${{ secrets.MOENV_API_KEY }}
+        if: ${{ env.MOENV_API_KEY != '' }}
         run: |
           python - <<'PY'
           import json, os, urllib.parse, urllib.request
@@ -134,7 +134,7 @@ jobs:
           PY
 
       - name: Keep an empty AQI file when API key is not configured
-        if: ${{ secrets.MOENV_API_KEY == '' }}
+        if: ${{ env.MOENV_API_KEY == '' }}
         run: |
           test -f data/air-quality.json || printf '{"updatedAt":null,"records":[]}' > data/air-quality.json
           echo "MOENV_API_KEY is not configured; AQI file left unchanged."
