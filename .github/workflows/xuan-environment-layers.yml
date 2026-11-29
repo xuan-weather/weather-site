@@ -1,6 +1,10 @@
 name: Xuan Weather Environment Layers
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/xuan-environment-layers.yml"
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
