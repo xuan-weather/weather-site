@@ -687,7 +687,53 @@ body:not(.light) .xw-layer-bar button.active {
   top:calc(max(10px, env(safe-area-inset-top)) + 50px);
   left:max(10px, env(safe-area-inset-left));
 }
-.xw-map-observation-bar{
+/* 參考版型：標題列、觀測分頁、篩選提示與獨立地圖卡片 */
+.xw-header-dock{position:relative;top:auto;left:auto;right:auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 28px);max-width:1200px;margin:16px auto 10px;padding:13px 15px;border:1px solid rgba(125,151,183,.18);border-radius:20px;background:var(--bg-glass-strong);box-shadow:var(--shadow);pointer-events:auto}
+.xw-brand-pill{height:auto;min-height:42px;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.xw-brand-text strong{font-size:19px;font-weight:900;letter-spacing:.01em}
+.xw-brand-text .updated{font-size:11px;margin-top:3px}
+.xw-brand-group{gap:0}
+.xw-brand-group .xw-floating-layer-control{margin-left:10px}
+.xw-actions-pill{height:auto;min-height:42px;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.xw-map-observation-bar{margin:0 auto 12px;width:calc(100% - 28px);max-width:1200px;border-radius:17px;padding:7px}
+.xw-map-observation-track button{min-height:46px;padding:9px 17px;border-radius:13px;font-size:14px}
+.xw-map-observation-track button b{font-size:19px}
+.xw-map-tools-row,.xw-map-help-row{width:calc(100% - 36px);max-width:1160px;margin:0 auto 12px}
+.xw-map-filter-entry{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border:1px solid var(--line);border-radius:14px;background:var(--bg-glass-strong);color:var(--ink);font-size:14px;font-weight:850}
+.xw-filter-icon{font-size:20px;color:var(--muted)}
+.xw-map-help-row{min-height:42px;display:flex;align-items:center;padding:8px 13px;border:1px solid rgba(56,189,248,.24);border-radius:13px;background:rgba(56,189,248,.08);color:var(--muted);font-size:12px;font-weight:750}
+.xw-map-stage{width:calc(100% - 28px);max-width:1200px;margin:0 auto 20px;height:clamp(560px,72dvh,820px);min-height:560px;border:1px solid rgba(125,151,183,.24);border-radius:24px;box-shadow:0 8px 28px rgba(15,37,68,.12);overflow:hidden}
+.xw-map-stage #xuan-map{border-radius:23px}
+.xw-map-stage .xw-header-dock{display:none}
+.xw-map-stage .xw-local-wrap{top:12px;left:12px}
+.xw-map-satellite-toggle{position:absolute;z-index:940;top:14px;right:14px;min-height:42px;display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.8);border-radius:14px;background:rgba(255,255,255,.94);color:#26364d;box-shadow:0 3px 12px rgba(0,0,0,.18);font-size:13px;font-weight:850}
+.xw-map-satellite-toggle i{display:block;width:31px;height:18px;border-radius:99px;background:#aab7c8;position:relative}
+.xw-map-satellite-toggle i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #64748b;transition:transform .18s}
+.xw-map-satellite-toggle[aria-pressed="true"] i{background:#168bd2}
+.xw-map-satellite-toggle[aria-pressed="true"] i:after{transform:translateX(13px)}
+.xw-map-stage .xw-bottom-bar{left:50%;bottom:12px;max-width:calc(100% - 24px)}
+.xw-map-stage .leaflet-bottom.leaflet-left{bottom:8px;left:8px}
+.xw-map-stage .leaflet-bottom.leaflet-right{bottom:8px;right:8px}
+@media(max-width:760px){
+.xw-header-dock{width:calc(100% - 20px);margin:10px auto 9px;padding:10px 11px;border-radius:16px;gap:6px}
+.xw-brand-text strong{font-size:16px}
+.xw-brand-text .updated{font-size:10px}
+.xw-brand-group .xw-floating-layer-control{margin-left:8px}
+.xw-actions-pill{gap:2px}
+.xw-icon-btn{padding:0 7px}
+.xw-map-observation-bar{width:calc(100% - 20px);margin:0 auto 10px;padding:5px;border-radius:14px}
+.xw-map-observation-track{gap:5px}
+.xw-map-observation-track button{min-height:42px;padding:8px 13px;font-size:12px}
+.xw-map-observation-track button b{font-size:17px}
+.xw-map-tools-row,.xw-map-help-row{width:calc(100% - 24px);margin-bottom:9px}
+.xw-map-filter-entry{min-height:43px;font-size:12px}
+.xw-map-help-row{min-height:40px;font-size:11px}
+.xw-map-stage{width:calc(100% - 20px);height:clamp(600px,76dvh,900px);min-height:600px;margin-bottom:14px;border-radius:20px}
+.xw-map-stage #xuan-map{border-radius:19px}
+.xw-map-satellite-toggle{top:10px;right:10px;min-height:38px;padding:6px 10px;font-size:12px}
+.xw-map-stage .xw-local-wrap{top:10px;left:10px}
+.xw-map-stage .xw-bottom-bar{bottom:10px;max-width:calc(100% - 18px)}
+}.xw-map-observation-bar{
   position:relative;z-index:10;width:calc(100% - 20px);max-width:1200px;
   margin:10px auto 12px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;
   padding:5px;border:1px solid rgba(255,255,255,.82);border-radius:16px;
@@ -711,16 +757,16 @@ body:not(.light) .xw-layer-bar button.active {
   bottom:calc(max(10px, env(safe-area-inset-bottom)) + 48px);
   transform:translateX(-50%);
 }
-/* 一般網頁地圖版面：地圖保留適中高度，觀測列獨立置於地圖上方 */
+/* 一般可捲動頁面，地圖以獨立卡片呈現 */
 html, body { height:auto !important; min-height:100%; overflow-x:hidden !important; overflow-y:auto !important; -webkit-overflow-scrolling:touch; }
-body { min-height:100dvh; }
-.xw-map-stage { position:relative; isolation:isolate; width:100%; height:min(72vh,760px); height:min(72dvh,760px); min-height:520px; overflow:hidden; background:#dfe9f3; }
+body { min-height:100dvh; background:var(--bg-glass-strong); }
+.xw-map-stage { position:relative; isolation:isolate; overflow:hidden; background:#dfe9f3; }
 #xuan-map { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; }
 .xw-map-stage .xw-header-dock, .xw-map-stage .xw-sub-dock, .xw-map-stage .xw-drawer, .xw-map-stage .xw-bottom-bar { position:absolute; }
 .xw-map-stage .xw-header-dock { top:max(10px, env(safe-area-inset-top)); }
-.xw-map-stage .xw-sub-dock { top:calc(max(10px, env(safe-area-inset-top)) + 50px); }
-.xw-map-stage .xw-drawer { top:calc(max(10px, env(safe-area-inset-top)) + 50px); max-height:min(68vh, 620px); }
-.xw-map-stage .xw-bottom-bar { bottom:max(10px, env(safe-area-inset-bottom)); }
+.xw-map-stage .xw-sub-dock { top:0; }
+.xw-map-stage .xw-drawer { top:58px; max-height:min(68vh, 620px); }
+.xw-map-stage .xw-bottom-bar { bottom:10px; }
 .xw-map-stage .xw-layer-bar { position:absolute; left:50%; bottom:calc(max(10px, env(safe-area-inset-bottom)) + 48px); transform:translateX(-50%); z-index:905; }
 .xw-below-dashboard { position:relative; z-index:2; padding:22px 14px calc(28px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,#edf4fa 0%,#f5f8fc 100%); color:#14243a; }
 body:not(.light) .xw-below-dashboard { background:linear-gradient(180deg,#101d30 0%,#0b1425 100%); color:#e7f0fb; }
@@ -846,28 +892,12 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
 </style>
 </head>
 <body>
-    <nav class="xw-map-observation-bar" aria-label="地圖觀測項目">
-      <div class="xw-map-observation-track" role="group" aria-label="左右滑動切換觀測項目">
-        <button type="button" data-map="temperature" class="active" aria-pressed="true"><b>🌡️</b><span>氣溫</span></button>
-        <button type="button" data-map="rain" aria-pressed="false"><b>🌧️</b><span>雨量</span></button>
-        <button type="button" data-map="wind" aria-pressed="false"><b>💨</b><span>風速</span></button>
-        <button type="button" data-map="gust" aria-pressed="false"><b>🌬️</b><span>陣風</span></button>
-        <button type="button" data-map="humidity" aria-pressed="false"><b>💧</b><span>相對濕度</span></button>
-        <button type="button" data-map="aqi" aria-pressed="false"><b>🌫️</b><span>空氣品質</span></button>
-        <button type="button" data-map="alerts" aria-pressed="false"><b>🚨</b><span>氣象警戒</span></button>
-      </div>
-    </nav>
-
-  <section class="xw-map-stage" id="xw-map-stage" aria-label="全台即時氣象地圖">
-  <div id="xuan-map" role="application" aria-label="台灣即時氣象監測地圖"></div>
-
-  <!-- 頂部精簡單行導覽膠囊 -->
   <div class="xw-header-dock">
     <div class="xw-brand-group">
       <div class="xw-glass xw-brand-pill">
-        <div class="xw-logo">🌦️</div>
+        <div class="xw-logo">🌐</div>
         <div class="xw-brand-text">
-          <strong>Xuan Weather</strong>
+          <strong>天氣即時觀測</strong>
           <span class="updated" role="status" aria-live="polite">● 正在連線</span>
         </div>
       </div>
@@ -910,6 +940,33 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
       <button class="xw-icon-btn primary-pill" id="xw-drawer-toggle" type="button" aria-expanded="false">🏆 排行</button>
     </div>
   </div>
+
+    <nav class="xw-map-observation-bar" aria-label="地圖觀測項目">
+      <div class="xw-map-observation-track" role="group" aria-label="左右滑動切換觀測項目">
+        <button type="button" data-map="temperature" class="active" aria-pressed="true"><b>🌡️</b><span>氣溫</span></button>
+        <button type="button" data-map="rain" aria-pressed="false"><b>🌧️</b><span>雨量</span></button>
+        <button type="button" data-map="wind" aria-pressed="false"><b>💨</b><span>風速</span></button>
+        <button type="button" data-map="gust" aria-pressed="false"><b>🌬️</b><span>陣風</span></button>
+        <button type="button" data-map="humidity" aria-pressed="false"><b>💧</b><span>相對濕度</span></button>
+        <button type="button" data-map="aqi" aria-pressed="false"><b>🌫️</b><span>空氣品質</span></button>
+        <button type="button" data-map="alerts" aria-pressed="false"><b>🚨</b><span>氣象警戒</span></button>
+      </div>
+    </nav>
+
+  <div class="xw-map-tools-row">
+    <button type="button" class="xw-map-filter-entry" id="xw-map-filter-entry">
+      <span>🔎　測站篩選：全部</span><span class="xw-filter-icon" aria-hidden="true">▽</span>
+    </button>
+  </div>
+  <div class="xw-map-help-row">👆 點選測站，即可查看該站即時觀測資訊與歷史資料</div>
+
+
+  <section class="xw-map-stage" id="xw-map-stage" aria-label="全台即時氣象地圖">
+  <div id="xuan-map" role="application" aria-label="台灣即時氣象監測地圖"></div>
+  <button type="button" class="xw-map-satellite-toggle" id="xw-map-satellite-toggle" aria-pressed="false"><span aria-hidden="true">🗺️</span> 衛星 <i></i></button>
+
+  <!-- 頂部精簡單行導覽膠囊 -->
+
 
   <!-- 第二排：預設收合的所在地迷你膠囊 + 桌機版圖層切換 -->
   <div class="xw-sub-dock">
@@ -1139,6 +1196,17 @@ function setupLocation() {
 function setupMap() {
   document.querySelectorAll('.xw-map-observation-track [data-map]').forEach(button => {
     button.addEventListener('click', () => setMapMetric(button.dataset.map));
+  });
+  $('#xw-map-filter-entry')?.addEventListener('click', () => {
+    $('#xw-drawer')?.classList.add('open');
+    $('#xw-drawer-toggle')?.setAttribute('aria-expanded','true');
+    document.querySelector('.xw-drawer-tabs [data-tab="stations"]')?.click();
+  });
+  const satelliteToggle=$('#xw-map-satellite-toggle');
+  satelliteToggle?.addEventListener('click', () => {
+    const next=satelliteToggle.getAttribute('aria-pressed')!=='true';
+    window.xuanSetMapBaseLayer?.(next?'satellite':'street');
+    satelliteToggle.setAttribute('aria-pressed',String(next));
   });
 
   document.querySelectorAll('.xw-layer-panel [data-basemap]').forEach(button => {
@@ -1572,6 +1640,8 @@ function initMap() {
     document.querySelectorAll('.xw-layer-panel [data-basemap]').forEach(button => {
       button.classList.toggle('active', button.dataset.basemap === name);
     });
+    const quickSatellite=document.getElementById('xw-map-satellite-toggle');
+    if(quickSatellite)quickSatellite.setAttribute('aria-pressed',String(name==='satellite'));
   };
   window.xuanSetBoundariesVisible = function(show) {
     boundaryOverride = !!show;
