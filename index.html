@@ -684,16 +684,15 @@ body:not(.light) .xw-layer-bar button.active {
 .xw-map-stage .xw-sub-dock > * { pointer-events:auto; }
 .xw-map-stage .xw-local-wrap {
   position:absolute;
-  top:calc(max(10px, env(safe-area-inset-top)) + 100px);
+  top:calc(max(10px, env(safe-area-inset-top)) + 50px);
   left:max(10px, env(safe-area-inset-left));
 }
 .xw-map-observation-bar{
-  position:absolute;z-index:925;top:max(6px,env(safe-area-inset-top));
-  left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));
-  display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;
-  padding:5px;border:1px solid rgba(255,255,255,.72);border-radius:16px;
-  background:rgba(245,250,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:0 4px 16px rgba(15,45,75,.16);scrollbar-width:none;
+  position:relative;z-index:10;width:calc(100% - 20px);max-width:1200px;
+  margin:10px auto 12px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;
+  padding:5px;border:1px solid rgba(255,255,255,.82);border-radius:16px;
+  background:rgba(245,250,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 4px 16px rgba(15,45,75,.14);scrollbar-width:none;
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;
 }
 .xw-map-observation-bar::-webkit-scrollbar{display:none}
@@ -712,14 +711,14 @@ body:not(.light) .xw-layer-bar button.active {
   bottom:calc(max(10px, env(safe-area-inset-bottom)) + 48px);
   transform:translateX(-50%);
 }
-/* 沉浸式地圖改為頁面上半部，整頁可向下捲動 */
+/* 一般網頁地圖版面：地圖保留適中高度，觀測列獨立置於地圖上方 */
 html, body { height:auto !important; min-height:100%; overflow-x:hidden !important; overflow-y:auto !important; -webkit-overflow-scrolling:touch; }
 body { min-height:100dvh; }
-.xw-map-stage { position:relative; isolation:isolate; width:100%; height:100vh; height:100dvh; min-height:600px; overflow:hidden; background:#dfe9f3; }
+.xw-map-stage { position:relative; isolation:isolate; width:100%; height:min(72vh,760px); height:min(72dvh,760px); min-height:520px; overflow:hidden; background:#dfe9f3; }
 #xuan-map { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; }
 .xw-map-stage .xw-header-dock, .xw-map-stage .xw-sub-dock, .xw-map-stage .xw-drawer, .xw-map-stage .xw-bottom-bar { position:absolute; }
-.xw-map-stage .xw-header-dock { top:calc(max(10px, env(safe-area-inset-top)) + 48px); }
-.xw-map-stage .xw-sub-dock { top:calc(max(10px, env(safe-area-inset-top)) + 100px); }
+.xw-map-stage .xw-header-dock { top:max(10px, env(safe-area-inset-top)); }
+.xw-map-stage .xw-sub-dock { top:calc(max(10px, env(safe-area-inset-top)) + 50px); }
 .xw-map-stage .xw-drawer { top:calc(max(10px, env(safe-area-inset-top)) + 50px); max-height:min(68vh, 620px); }
 .xw-map-stage .xw-bottom-bar { bottom:max(10px, env(safe-area-inset-bottom)); }
 .xw-map-stage .xw-layer-bar { position:absolute; left:50%; bottom:calc(max(10px, env(safe-area-inset-bottom)) + 48px); transform:translateX(-50%); z-index:905; }
@@ -817,14 +816,14 @@ body.xw-map-fullscreen{overflow:hidden!important}
 body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
 .xw-map-stage.is-fullscreen .xw-floating-layer-control{position:relative;top:auto;right:auto}
 @media(max-width:760px){
-  .xw-map-observation-bar{top:max(6px,env(safe-area-inset-top));left:8px;right:8px;padding:4px;border-radius:13px}
+  .xw-map-observation-bar{width:calc(100% - 16px);margin:8px auto 10px;padding:4px;border-radius:13px}
   .xw-map-observation-track{gap:5px}
   .xw-map-observation-track button{min-height:36px;padding:6px 10px;font-size:11px}
   .xw-brand-group{gap:6px}
   .xw-floating-layer-control{position:relative;top:auto;bottom:auto;right:auto;transform:none}
   .xw-layer-launcher{min-width:44px;height:36px;padding:0 8px;border-radius:11px}
   .xw-layer-launcher>span:last-child{display:none}
-  .xw-layer-panel{left:max(10px,env(safe-area-inset-left));right:auto;top:calc(max(10px,env(safe-area-inset-top)) + 104px);width:min(184px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}
+  .xw-layer-panel{left:max(10px,env(safe-area-inset-left));right:auto;top:calc(max(10px,env(safe-area-inset-top)) + 56px);width:min(184px,calc(100vw - 24px));max-height:calc(100dvh - 135px)}
   .xw-layer-grid{gap:6px}
   .xw-layer-grid button{min-height:40px;font-size:11px}
 }
@@ -847,7 +846,19 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
 </style>
 </head>
 <body>
-  <section class="xw-map-stage" id="xw-map-stage" aria-label="沉浸式即時氣象地圖">
+    <nav class="xw-map-observation-bar" aria-label="地圖觀測項目">
+      <div class="xw-map-observation-track" role="group" aria-label="左右滑動切換觀測項目">
+        <button type="button" data-map="temperature" class="active" aria-pressed="true"><b>🌡️</b><span>氣溫</span></button>
+        <button type="button" data-map="rain" aria-pressed="false"><b>🌧️</b><span>雨量</span></button>
+        <button type="button" data-map="wind" aria-pressed="false"><b>💨</b><span>風速</span></button>
+        <button type="button" data-map="gust" aria-pressed="false"><b>🌬️</b><span>陣風</span></button>
+        <button type="button" data-map="humidity" aria-pressed="false"><b>💧</b><span>相對濕度</span></button>
+        <button type="button" data-map="aqi" aria-pressed="false"><b>🌫️</b><span>空氣品質</span></button>
+        <button type="button" data-map="alerts" aria-pressed="false"><b>🚨</b><span>氣象警戒</span></button>
+      </div>
+    </nav>
+
+  <section class="xw-map-stage" id="xw-map-stage" aria-label="全台即時氣象地圖">
   <div id="xuan-map" role="application" aria-label="台灣即時氣象監測地圖"></div>
 
   <!-- 頂部精簡單行導覽膠囊 -->
@@ -931,17 +942,7 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
       </section>
     </div>
 
-    <nav class="xw-map-observation-bar" aria-label="地圖觀測項目">
-      <div class="xw-map-observation-track" role="group" aria-label="左右滑動切換觀測項目">
-        <button type="button" data-map="temperature" class="active" aria-pressed="true"><b>🌡️</b><span>氣溫</span></button>
-        <button type="button" data-map="rain" aria-pressed="false"><b>🌧️</b><span>雨量</span></button>
-        <button type="button" data-map="wind" aria-pressed="false"><b>💨</b><span>風速</span></button>
-        <button type="button" data-map="gust" aria-pressed="false"><b>🌬️</b><span>陣風</span></button>
-        <button type="button" data-map="humidity" aria-pressed="false"><b>💧</b><span>相對濕度</span></button>
-        <button type="button" data-map="aqi" aria-pressed="false"><b>🌫️</b><span>空氣品質</span></button>
-        <button type="button" data-map="alerts" aria-pressed="false"><b>🚨</b><span>氣象警戒</span></button>
-      </div>
-    </nav>
+
 
   </div>
 
