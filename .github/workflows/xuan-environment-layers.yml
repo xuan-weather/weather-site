@@ -140,5 +140,6 @@ jobs:
             echo "No environmental data changes."
           else
             git commit -m "chore: update weather alerts and AQI data"
+            git pull --rebase origin main
             git push
           fi
