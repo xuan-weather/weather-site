@@ -1656,11 +1656,10 @@ function xuanRenderAlerts(payload){
       const points=coords.map(p=>[Number(p[0]),Number(p[1])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>=20&&p[0]<=27&&p[1]>=118&&p[1]<=123);
       if(points.length>=3){L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:.2}).bindPopup(popup).addTo(xuanAlertLayer);drew=true;}
     });
-    const center=Array.isArray(alert.center)?[Number(alert.center[0]),Number(alert.center[1])]:null;
-    if(!drew&&center&&Number.isFinite(center[0])&&Number.isFinite(center[1])&&center[0]>=20&&center[0]<=27&&center[1]>=118&&center[1]<=123){
+    const centers=Array.isArray(alert.centers)?alert.centers:(Array.isArray(alert.center)?[alert.center]:[]);
+    if(!drew&&centers.length){
       const icon=L.divIcon({className:'',html:'<div class="xuan-alert-marker">!</div>',iconSize:[30,30],iconAnchor:[15,15]});
-      L.marker(center,{icon,zIndexOffset:700}).bindPopup(popup).addTo(xuanAlertLayer);
-      drew=true;
+      centers.forEach(raw=>{const center=[Number(raw[0]),Number(raw[1])];if(Number.isFinite(center[0])&&Number.isFinite(center[1])&&center[0]>=20&&center[0]<=27&&center[1]>=118&&center[1]<=123){L.marker(center,{icon,zIndexOffset:700}).bindPopup(popup).addTo(xuanAlertLayer);drew=true;}});
     }
     if(drew)count++;
   });
