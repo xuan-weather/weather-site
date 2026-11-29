@@ -684,11 +684,11 @@ body:not(.light) .xw-layer-bar button.active {
 .xw-map-stage .xw-sub-dock > * { pointer-events:auto; }
 .xw-map-stage .xw-local-wrap {
   position:absolute;
-  top:calc(max(10px, env(safe-area-inset-top)) + 50px);
+  top:calc(max(10px, env(safe-area-inset-top)) + 100px);
   left:max(10px, env(safe-area-inset-left));
 }
 .xw-map-observation-bar{
-  position:absolute;z-index:925;top:calc(max(10px,env(safe-area-inset-top)) + 102px);
+  position:absolute;z-index:925;top:max(6px,env(safe-area-inset-top));
   left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));
   display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;
   padding:5px;border:1px solid rgba(255,255,255,.72);border-radius:16px;
@@ -718,8 +718,8 @@ body { min-height:100dvh; }
 .xw-map-stage { position:relative; isolation:isolate; width:100%; height:100vh; height:100dvh; min-height:600px; overflow:hidden; background:#dfe9f3; }
 #xuan-map { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; }
 .xw-map-stage .xw-header-dock, .xw-map-stage .xw-sub-dock, .xw-map-stage .xw-drawer, .xw-map-stage .xw-bottom-bar { position:absolute; }
-.xw-map-stage .xw-header-dock { top:max(10px, env(safe-area-inset-top)); }
-.xw-map-stage .xw-sub-dock { top:calc(max(10px, env(safe-area-inset-top)) + 50px); }
+.xw-map-stage .xw-header-dock { top:calc(max(10px, env(safe-area-inset-top)) + 48px); }
+.xw-map-stage .xw-sub-dock { top:calc(max(10px, env(safe-area-inset-top)) + 100px); }
 .xw-map-stage .xw-drawer { top:calc(max(10px, env(safe-area-inset-top)) + 50px); max-height:min(68vh, 620px); }
 .xw-map-stage .xw-bottom-bar { bottom:max(10px, env(safe-area-inset-bottom)); }
 .xw-map-stage .xw-layer-bar { position:absolute; left:50%; bottom:calc(max(10px, env(safe-area-inset-bottom)) + 48px); transform:translateX(-50%); z-index:905; }
@@ -817,14 +817,14 @@ body.xw-map-fullscreen{overflow:hidden!important}
 body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
 .xw-map-stage.is-fullscreen .xw-floating-layer-control{position:relative;top:auto;right:auto}
 @media(max-width:760px){
-  .xw-map-observation-bar{top:calc(max(10px,env(safe-area-inset-top)) + 102px);left:8px;right:8px;padding:4px;border-radius:13px}
+  .xw-map-observation-bar{top:max(6px,env(safe-area-inset-top));left:8px;right:8px;padding:4px;border-radius:13px}
   .xw-map-observation-track{gap:5px}
   .xw-map-observation-track button{min-height:36px;padding:6px 10px;font-size:11px}
   .xw-brand-group{gap:6px}
   .xw-floating-layer-control{position:relative;top:auto;bottom:auto;right:auto;transform:none}
   .xw-layer-launcher{min-width:44px;height:36px;padding:0 8px;border-radius:11px}
   .xw-layer-launcher>span:last-child{display:none}
-  .xw-layer-panel{left:max(10px,env(safe-area-inset-left));right:auto;top:calc(max(10px,env(safe-area-inset-top)) + 56px);width:min(184px,calc(100vw - 24px));max-height:calc(100dvh - 135px)}
+  .xw-layer-panel{left:max(10px,env(safe-area-inset-left));right:auto;top:calc(max(10px,env(safe-area-inset-top)) + 104px);width:min(184px,calc(100vw - 24px));max-height:calc(100dvh - 180px)}
   .xw-layer-grid{gap:6px}
   .xw-layer-grid button{min-height:40px;font-size:11px}
 }
