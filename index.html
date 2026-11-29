@@ -749,23 +749,21 @@ body:not(.light) .xw-dashboard-region span { color:#9aadc5; }
 
 /* Xuan Weather：沉浸式懸浮圖層控制 */
 .xw-floating-layer-control{
-  position:absolute;z-index:930;right:max(12px,env(safe-area-inset-right));
-  top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;
-  gap:9px;pointer-events:none;
+  position:relative;z-index:935;display:flex;align-items:center;flex:0 0 auto;
 }
-.xw-floating-layer-control>*{pointer-events:auto}
 .xw-layer-launcher{
-  display:flex;align-items:center;gap:9px;min-height:46px;padding:10px 15px;border:1px solid rgba(56,189,248,.55);
-  border-radius:15px;color:var(--ink);font-size:13px;font-weight:950;letter-spacing:.02em;
-  background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(224,242,254,.94));
-  box-shadow:0 5px 18px rgba(15,75,120,.2);
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:54px;height:36px;padding:0 9px;
+  border:1px solid rgba(56,189,248,.5);border-radius:12px;color:#1769a5;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(235,246,252,.96));
+  font-size:12px;font-weight:900;box-shadow:0 2px 7px rgba(30,79,111,.12);
 }
-.xw-layer-launcher-icon{font-size:23px;font-weight:900;line-height:1;color:#1769a5}
-.xw-layer-launcher[aria-expanded="true"]{outline:2px solid rgba(56,189,248,.35)}
+.xw-layer-launcher-icon{font-size:19px;font-weight:900;line-height:1;color:#1769a5}
+.xw-layer-launcher[aria-expanded="true"]{outline:2px solid rgba(56,189,248,.35);background:#e0f2fe}
 .xw-layer-panel{
-  display:none;width:min(276px,calc(100vw - 28px));max-height:min(70vh,620px);overflow:auto;
-  padding:13px;border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);
-  color:var(--ink);scrollbar-width:thin;
+  display:none;position:absolute;top:calc(100% + 10px);right:0;
+  width:min(570px,calc(100vw - 20px));max-height:min(66vh,560px);overflow:auto;
+  padding:12px;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);
+  color:var(--ink);scrollbar-width:thin;background:var(--bg-glass-strong);
 }
 .xw-layer-panel.open{display:block}
 .xw-layer-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid var(--line)}
@@ -774,8 +772,8 @@ body:not(.light) .xw-dashboard-region span { color:#9aadc5; }
 .xw-layer-panel-head>button{width:30px;height:30px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:21px;line-height:1;color:var(--muted)}
 .xw-layer-section{padding:12px 0 2px}
 .xw-layer-section-title{display:block;margin-bottom:8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.06em}
-.xw-layer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.xw-layer-grid button{min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:13px;background:rgba(128,155,190,.08);color:var(--ink);font-size:10px;font-weight:800}
+.xw-layer-grid{display:flex;align-items:stretch;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.xw-layer-grid button{flex:0 0 82px;min-width:82px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:13px;background:rgba(128,155,190,.08);color:var(--ink);font-size:10px;font-weight:800;scroll-snap-align:start}
 .xw-layer-grid button b{font-size:20px;line-height:1}
 .xw-layer-grid button.active{background:linear-gradient(145deg,#0e7490,#2563eb);border-color:rgba(125,211,252,.65);color:#fff;box-shadow:0 5px 14px rgba(14,116,144,.22)}
 .xw-basemap-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -793,13 +791,13 @@ body:not(.light) .xw-dashboard-region span { color:#9aadc5; }
 }
 body.xw-map-fullscreen{overflow:hidden!important}
 body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
-.xw-map-stage.is-fullscreen .xw-floating-layer-control{top:50%;right:max(12px,env(safe-area-inset-right))}
+.xw-map-stage.is-fullscreen .xw-floating-layer-control{position:relative;top:auto;right:auto}
 @media(max-width:760px){
-  .xw-floating-layer-control{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);right:max(10px,env(safe-area-inset-right));transform:none}
-  .xw-layer-launcher{padding:10px 12px;border-radius:14px}
-  .xw-layer-panel{width:min(250px,calc(100vw - 24px));max-height:min(62vh,520px)}
-  .xw-layer-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .xw-layer-grid button{min-height:58px}
+  .xw-floating-layer-control{position:relative;top:auto;bottom:auto;right:auto;transform:none}
+  .xw-layer-launcher{min-width:52px;height:34px;padding:0 8px;border-radius:11px}
+  .xw-layer-panel{width:min(570px,calc(100vw - 20px));max-height:min(62vh,520px)}
+  .xw-layer-grid{gap:7px}
+  .xw-layer-grid button{flex-basis:76px;min-width:76px;min-height:58px}
 }
 @media(max-width:380px){
   .xw-layer-panel{width:calc(100vw - 20px)}
@@ -841,7 +839,42 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
         </svg>
       </button>
       <button class="xw-icon-btn" id="theme" type="button" title="切換主題">☼</button>
-      <button class="xw-icon-btn xw-fullscreen-btn" id="xw-fullscreen-toggle" type="button" title="進入全螢幕地圖" aria-label="進入全螢幕地圖">⛶</button>
+          <div class="xw-floating-layer-control" id="xw-floating-layer-control">
+      <button type="button" class="xw-icon-btn xw-layer-launcher" id="xw-layer-toggle" aria-expanded="false" aria-controls="xw-layer-panel">
+        <span class="xw-layer-launcher-icon" aria-hidden="true">☷</span><span>圖層</span>
+      </button>
+      <section class="xw-glass xw-layer-panel" id="xw-layer-panel" aria-label="觀測功能選單">
+        <div class="xw-layer-panel-head">
+          <div><strong>觀測功能選單</strong><small>切換氣溫、雨量、風速、空品與警戒地圖</small></div>
+          <button type="button" id="xw-layer-close" aria-label="關閉圖層面板">×</button>
+        </div>
+        <div class="xw-layer-section">
+          <span class="xw-layer-section-title">選擇觀測項目</span>
+          <div class="xw-layer-grid" role="group" aria-label="氣象觀測圖層">
+            <button type="button" data-map="temperature" class="active"><b>🌡️</b><span>氣溫</span></button>
+            <button type="button" data-map="rain"><b>🌧️</b><span>雨量</span></button>
+            <button type="button" data-map="wind"><b>💨</b><span>風速</span></button>
+            <button type="button" data-map="gust"><b>🌬️</b><span>陣風</span></button>
+            <button type="button" data-map="humidity"><b>💧</b><span>相對濕度</span></button>
+            <button type="button" data-map="aqi"><b>🌫️</b><span>空氣品質</span></button>
+            <button type="button" data-map="alerts"><b>🚨</b><span>氣象警戒</span></button>
+          </div>
+        </div>
+        <div class="xw-layer-section">
+          <span class="xw-layer-section-title">地圖底圖樣式</span>
+          <div class="xw-basemap-switch" role="group" aria-label="地圖底圖">
+            <button type="button" data-basemap="street" class="active">街道</button>
+            <button type="button" data-basemap="satellite">衛星</button>
+          </div>
+        </div>
+
+        <div class="xw-layer-section xw-layer-options">
+          <label><input type="checkbox" id="xw-boundary-toggle"> <span>行政區界線</span></label>
+          <label><input type="checkbox" id="xw-station-label-toggle" checked> <span>測站名稱標籤</span></label>
+        </div>
+        <p class="xw-layer-footnote">圖層使用目前載入的測站觀測資料；無有效資料的測站不顯示。</p>
+      </section>
+    </div>
       <button class="xw-icon-btn primary-pill" id="xw-drawer-toggle" type="button" aria-expanded="false">🏆 排行</button>
     </div>
   </div>
@@ -877,42 +910,7 @@ body.xw-map-fullscreen .xw-below-dashboard{display:none!important}
       </section>
     </div>
 
-    <div class="xw-floating-layer-control" id="xw-floating-layer-control">
-      <button type="button" class="xw-glass xw-layer-launcher" id="xw-layer-toggle" aria-expanded="false" aria-controls="xw-layer-panel">
-        <span class="xw-layer-launcher-icon" aria-hidden="true">☰</span><span>觀測功能</span>
-      </button>
-      <section class="xw-glass xw-layer-panel" id="xw-layer-panel" aria-label="觀測功能選單">
-        <div class="xw-layer-panel-head">
-          <div><strong>觀測功能選單</strong><small>切換氣溫、雨量、風速、空品與警戒地圖</small></div>
-          <button type="button" id="xw-layer-close" aria-label="關閉圖層面板">×</button>
-        </div>
-        <div class="xw-layer-section">
-          <span class="xw-layer-section-title">選擇觀測項目</span>
-          <div class="xw-layer-grid" role="group" aria-label="氣象觀測圖層">
-            <button type="button" data-map="temperature" class="active"><b>🌡️</b><span>氣溫</span></button>
-            <button type="button" data-map="rain"><b>🌧️</b><span>雨量</span></button>
-            <button type="button" data-map="wind"><b>💨</b><span>風速</span></button>
-            <button type="button" data-map="gust"><b>🌬️</b><span>陣風</span></button>
-            <button type="button" data-map="humidity"><b>💧</b><span>相對濕度</span></button>
-            <button type="button" data-map="aqi"><b>🌫️</b><span>空氣品質</span></button>
-            <button type="button" data-map="alerts"><b>🚨</b><span>氣象警戒</span></button>
-          </div>
-        </div>
-        <div class="xw-layer-section">
-          <span class="xw-layer-section-title">地圖底圖樣式</span>
-          <div class="xw-basemap-switch" role="group" aria-label="地圖底圖">
-            <button type="button" data-basemap="street" class="active">街道</button>
-            <button type="button" data-basemap="satellite">衛星</button>
-          </div>
-        </div>
 
-        <div class="xw-layer-section xw-layer-options">
-          <label><input type="checkbox" id="xw-boundary-toggle"> <span>行政區界線</span></label>
-          <label><input type="checkbox" id="xw-station-label-toggle" checked> <span>測站名稱標籤</span></label>
-        </div>
-        <p class="xw-layer-footnote">圖層使用目前載入的測站觀測資料；無有效資料的測站不顯示。</p>
-      </section>
-    </div>
   </div>
 
   <!-- 右側滑出式抽屜 -->
