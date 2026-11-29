@@ -925,11 +925,111 @@ body.xw-map-fullscreen .xw-below-dashboard {display:block!important}
   .xw-section-heading>a {display:none}
 }
 
+
+/* Xuan Weather — complete standard portal redesign */
+html,body{width:100%;height:auto;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important;background:#071321;color:#e8f2fc}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;padding-bottom:28px}
+.xw-site-shell{width:min(1380px,calc(100% - 36px));margin:18px auto 0;position:relative;z-index:1000}
+.xw-site-shell .xw-header-dock{position:relative;inset:auto;display:flex;min-height:62px;padding:10px 15px;justify-content:space-between;border:1px solid rgba(122,167,205,.2);border-radius:17px;background:linear-gradient(110deg,#102943,#0c1d30);box-shadow:0 10px 30px #0003}
+.xw-site-intro{display:none}
+.xw-page-nav{display:flex;align-items:center;gap:5px;margin:10px 0 0;padding:7px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;border:1px solid rgba(122,167,205,.22);border-radius:14px;background:#102238;box-shadow:0 8px 24px #0002}
+.xw-page-nav::-webkit-scrollbar{display:none}
+.xw-page-nav a,.xw-page-nav button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 15px;border:0;border-radius:9px;background:transparent;color:#b8cbe0;text-decoration:none;font:750 12px 'Noto Sans TC',sans-serif;cursor:pointer}
+.xw-page-nav a.active,.xw-page-nav a:hover,.xw-page-nav button:hover{background:linear-gradient(135deg,#167fc0,#155c91);color:white}
+.xw-nav-layer-wrap{display:none;position:relative;z-index:1005;width:min(1380px,calc(100% - 36px));margin:8px auto 0}
+.xw-nav-layer-wrap.open{display:block}
+.xw-nav-layer-wrap .xw-layer-panel{display:block!important;position:relative;width:100%;max-height:none;overflow:visible;padding:15px;border-radius:15px;background:#10243a;border:1px solid rgba(122,167,205,.25);color:#e8f2fc}
+.xw-nav-layer-wrap .xw-layer-panel-head>button{display:none}
+.xw-nav-layer-wrap .xw-layer-section{display:inline-block;vertical-align:top;width:min(48%,560px);padding:12px}
+.xw-nav-layer-wrap .xw-layer-footnote{margin:6px 12px 0}
+.xw-main-shell,.xw-map-section,.xw-content-shell{width:min(1380px,calc(100% - 36px));margin:18px auto}
+.xw-home-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:185px;padding:30px 36px;border:1px solid rgba(100,174,222,.23);border-radius:20px;background:radial-gradient(ellipse at 85% 10%,#15537a 0,transparent 42%),linear-gradient(115deg,#102d49,#0b1c30 68%,#102e45);box-shadow:0 16px 36px #0003}
+.xw-eyebrow,.xw-section-heading>div>span{color:#69c6f2;font-size:9px;font-weight:900;letter-spacing:.16em}
+.xw-home-copy h1{margin:8px 0 2px;color:#f2f8ff;font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:.01em}
+.xw-home-copy p{margin:4px 0;color:#c0d4e6;font-size:14px;font-weight:700}
+.xw-home-meta{margin-top:13px;color:#8faec8;font-size:10px}
+.xw-home-mark{display:grid;place-items:center;width:100px;height:100px;border:1px solid #a3dfff35;border-radius:28px;background:#ffffff0d;font-size:48px;box-shadow:inset 0 1px #ffffff20}
+.xw-location-section{margin:20px 0}
+.xw-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.xw-section-heading h2{margin:4px 0;color:#edf6ff;font-size:20px;font-weight:900}
+.xw-section-heading p{margin:0;color:#91a9c1;font-size:11px}
+.xw-location-live,.xw-map-live{flex:0 0 auto;color:#60d9aa;font-size:9px;font-weight:900;letter-spacing:.08em}
+.xw-location-card,.xw-data-panel{padding:18px;border:1px solid rgba(126,164,202,.2);border-radius:18px;background:linear-gradient(145deg,#10243a,#0b1b2e);box-shadow:0 10px 28px #0002}
+.xw-location-card #xw-local-card{display:block;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+.xw-location-card .location{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
+.xw-location-card .xuan-location-head{display:flex}
+.xw-location-card #gps-button{height:36px;padding:0 16px;border-radius:10px;background:#126fa7;color:#fff;border:0;font-size:11px;font-weight:850}
+.xw-location-card #gps-status{margin-top:7px}
+.xw-location-card .weather-summary{justify-content:flex-start;gap:28px;margin-top:20px}
+.xw-location-card .temperature{font-size:48px;color:#f4f9ff}
+.xw-location-card .condition{font-size:15px;color:#dceaf6}
+.xw-location-card .feels{font-size:11px}
+.xw-location-card .weather-icon{font-size:48px}
+.xw-location-card .metrics{max-width:650px;gap:9px;margin-top:18px}
+.xw-location-card .metric{padding:12px;border-radius:12px;background:#ffffff08;border-color:#9dbbd326}
+.xw-location-card .metric label{font-size:10px}
+.xw-location-card .metric strong{font-size:15px;color:#edf7ff}
+.xw-below-dashboard{width:100%;margin:18px 0 0;padding:20px 0 4px;background:transparent;color:#e8f2fc}
+.xw-scroll-cue{display:none!important}
+.xw-dashboard-heading h2{color:#eff7ff}
+.xw-dashboard-heading p,.xw-dashboard-card .card-label,.xw-dashboard-card .card-note{color:#9ab0c5}
+.xw-dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.xw-dashboard-regions{grid-template-columns:repeat(5,minmax(0,1fr))}
+.xw-dashboard-card{border:1px solid #8aacc72b;border-radius:14px;background:#11263c;color:#e8f2fc;box-shadow:none}
+.xw-dashboard-card .card-value{color:#f3f8ff}
+.xw-map-section{margin-top:24px}
+.xw-map-stage{position:relative!important;width:100%!important;height:clamp(480px,65vh,720px)!important;height:clamp(480px,65dvh,720px)!important;min-height:480px!important;max-height:720px;overflow:hidden;border:1px solid #8bb4d12b;border-radius:18px;background:#dfe9f3;box-shadow:0 14px 34px #0003}
+#xuan-map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.xw-map-stage .leaflet-control-zoom{display:none!important}
+.xw-map-stage .xuan-floating-legend{display:none!important}
+.xw-map-stage .xw-sub-dock,.xw-map-stage .xw-drawer,.xw-map-stage .xw-bottom-bar{display:none!important}
+.xw-map-stage .xw-header-dock{display:none!important}
+.xw-map-stage.is-fullscreen{position:relative!important;inset:auto!important;width:100%!important;height:clamp(480px,65vh,720px)!important;z-index:auto!important}
+.xw-map-section #live-highlights{position:relative;left:auto;bottom:auto;transform:none;max-width:100%;width:100%;margin:10px 0 0;justify-content:space-around;border-radius:12px;background:#11263c;color:#e8f2fc;border:1px solid #8aacc72b;box-shadow:none}
+.xw-content-shell{margin-top:30px}
+.xw-data-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.xw-drawer{display:contents!important;position:static!important;width:auto!important;max-height:none!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important}
+.xw-drawer-tabs{display:none!important}
+.xw-drawer-body{display:contents!important;overflow:visible!important;padding:0!important}
+.xw-tab-pane,.xw-tab-pane.active{display:block!important;min-width:0;padding:15px;border:1px solid #8aacc72b;border-radius:15px;background:#11263c}
+.xw-tab-pane h3{margin:0 0 10px;font-size:14px}
+.xw-ranking-list{max-height:none}
+.xw-footer{width:min(1380px,calc(100% - 36px));margin:28px auto;color:#7791aa;text-align:center;font-size:10px}
+@media(max-width:760px){
+ .xw-site-shell,.xw-main-shell,.xw-map-section,.xw-content-shell,.xw-footer{width:calc(100% - 24px)}
+ .xw-site-shell{margin-top:10px}
+ .xw-site-shell .xw-header-dock{min-height:52px;padding:7px 9px}
+ .xw-site-shell .xw-actions-pill{gap:2px}
+ .xw-site-shell .xw-icon-btn{padding:0 8px}
+ .xw-page-nav{margin-top:8px;gap:3px;padding:5px}
+ .xw-page-nav a,.xw-page-nav button{min-height:36px;padding:7px 12px;font-size:11px}
+ .xw-nav-layer-wrap{width:calc(100% - 24px)}
+ .xw-nav-layer-wrap .xw-layer-section{display:block;width:100%;padding:8px 2px}
+ .xw-main-shell,.xw-map-section,.xw-content-shell{margin-top:14px}
+ .xw-home-hero{min-height:150px;padding:22px 18px;border-radius:16px}
+ .xw-home-copy h1{font-size:29px}
+ .xw-home-copy p{font-size:12px}
+ .xw-home-meta{font-size:9px;line-height:1.5}
+ .xw-home-mark{width:66px;height:66px;border-radius:20px;font-size:32px}
+ .xw-section-heading h2{font-size:17px}
+ .xw-section-heading p{font-size:9px;line-height:1.5}
+ .xw-location-card,.xw-data-panel{padding:13px;border-radius:15px}
+ .xw-location-card .weather-summary{margin-top:14px;gap:15px}
+ .xw-location-card .temperature{font-size:40px}
+ .xw-location-card .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .xw-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .xw-dashboard-regions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .xw-dashboard-card{padding:11px}
+ .xw-map-stage{height:clamp(450px,62dvh,620px)!important;min-height:450px!important;border-radius:15px}
+ .xw-map-section #live-highlights{display:flex;justify-content:flex-start;gap:12px;overflow-x:auto;white-space:nowrap;padding:10px}
+ .xw-data-panel{grid-template-columns:1fr;gap:10px}
+ .xw-tab-pane,.xw-tab-pane.active{padding:13px}
+}
+
 </style>
 </head>
 <body>
-  <header class="xw-site-shell">
-      <div class="xw-header-dock">
+<div class="xw-header-dock">
     <div class="xw-glass xw-brand-pill">
       <div class="xw-logo">🌦️</div>
       <div class="xw-brand-text">
@@ -946,9 +1046,9 @@ body.xw-map-fullscreen .xw-below-dashboard {display:block!important}
         </svg>
       </button>
       <button class="xw-icon-btn" id="theme" type="button" title="切換主題">☼</button>
-          <button class="xw-icon-btn primary-pill" id="xw-drawer-toggle" type="button" aria-expanded="false">🏆 排行</button>
-    </div>
+          </div>
   </div>
+
     <section class="xw-site-intro">
       <div class="xw-site-kicker"><span></span> ADVANCED WEATHER INTELLIGENCE · TAIWAN</div>
       <div class="xw-site-intro-row">
@@ -956,63 +1056,18 @@ body.xw-map-fullscreen .xw-below-dashboard {display:block!important}
         <div class="xw-site-status"><b>LIVE OBSERVATION</b><span>全台氣象觀測網</span></div>
       </div>
     </section>
+
+
     <nav class="xw-page-nav" aria-label="網站主要導覽">
-      <a class="active" href="#xw-below-dashboard">氣象總覽</a>
-      <a href="#xw-map-stage">即時地圖</a>
-      <button type="button" data-open-panel="rankings">即時排行</button>
-      <button type="button" data-open-panel="regions">區域分析</button>
-      <button type="button" data-open-panel="stations">測站查詢</button>
+      <a class="active" href="#xw-home">首頁</a>
+      <a href="#xw-home-location">所在地天氣</a>
+      <a href="#xw-map-section">觀測地圖</a>
+      <a href="#xw-ranking-section">即時排行</a>
+      <a href="#xw-region-section">區域分析</a>
+      <a href="#xw-station-section">測站查詢</a>
+      <button type="button" id="xw-nav-layer-toggle" aria-expanded="false">圖層設定 ▾</button>
     </nav>
-  </header>
-
-
-
-  <!-- 首頁即時氣象資訊 -->
-
-
-
-  <section class="xw-map-section" aria-label="全台即時氣象地圖">
-    <div class="xw-section-heading"><div><span>LIVE MAP</span><h2>全台即時氣象地圖</h2><p>點選測站查看即時觀測與歷史資訊，切換圖層掌握不同氣象要素。</p></div><a href="#xw-below-dashboard">返回氣象總覽 ↑</a></div>
-      <section class="xw-map-stage" id="xw-map-stage" aria-label="全台即時氣象地圖">
-  <div id="xuan-map" role="application" aria-label="台灣即時氣象監測地圖"></div>
-
-  <!-- 頂部精簡單行導覽膠囊 -->
-  <!-- 第二排：預設收合的所在地迷你膠囊 + 桌機版圖層切換 -->
-  <div class="xw-sub-dock">
-    <div class="xw-local-wrap" id="xw-local-wrap">
-      <button type="button" class="xw-glass xw-local-chip" id="xw-local-toggle" aria-expanded="false">
-        <span>📍</span>
-        <span class="chip-place" id="chip-place">所在地天氣</span>
-        <span class="chip-temp" id="chip-temp">--°C</span>
-        <span class="chip-caret">▾</span>
-      </button>
-
-      <section class="xw-glass xw-local-card" id="xw-local-card">
-        <div class="location">
-          📍 <b>所在地天氣</b> 臺灣・位置待選
-        </div>
-        <div class="weather-summary">
-          <div>
-            <div class="temperature">--<small>°C</small></div>
-            <div class="condition">等待官方觀測資料</div>
-            <div class="feels">體感溫度 -- ｜ 觀測時間 --</div>
-          </div>
-          <div class="weather-icon">🌤️</div>
-        </div>
-        <div class="metrics">
-          <div class="metric"><label>濕度</label><strong>--<em>%</em></strong></div>
-          <div class="metric"><label>風速</label><strong>--<em>m/s</em></strong></div>
-          <div class="metric"><label>陣風</label><strong>--<em>m/s</em></strong></div>
-          <div class="metric"><label>雨量</label><strong>--<em>mm</em></strong></div>
-        </div>
-      </section>
-    </div>
-
-    <div class="xw-floating-layer-control" id="xw-floating-layer-control">
-      <button type="button" class="xw-glass xw-layer-launcher" id="xw-layer-toggle" aria-expanded="false" aria-controls="xw-layer-panel">
-        <span class="xw-layer-launcher-icon">☷</span><span>圖層</span>
-      </button>
-      <section class="xw-glass xw-layer-panel" id="xw-layer-panel" aria-label="地圖功能圖層">
+    <div class="xw-nav-layer-wrap" id="xw-nav-layer-wrap"><section class="xw-glass xw-layer-panel" id="xw-layer-panel" aria-label="地圖功能圖層">
         <div class="xw-layer-panel-head">
           <div><strong>地圖圖層</strong><small>即時測站觀測</small></div>
           <button type="button" id="xw-layer-close" aria-label="關閉圖層面板">×</button>
@@ -1041,11 +1096,76 @@ body.xw-map-fullscreen .xw-below-dashboard {display:block!important}
         <p class="xw-layer-footnote">圖層使用目前載入的測站觀測資料；無有效資料的測站不顯示。</p>
       </section>
     </div>
-  </div>
 
-  <!-- 右側滑出式抽屜 -->
-  <aside class="xw-drawer" id="xw-drawer" aria-label="即時氣象排行與測站面板">
-    <div class="xw-drawer-tabs" role="tablist">
+
+  <main id="xw-home" class="xw-main-shell">
+    <section class="xw-home-hero">
+      <div class="xw-home-copy"><span class="xw-eyebrow">TAIWAN WEATHER INTELLIGENCE</span><h1>Xuan Weather</h1><p>台灣即時氣象觀測與環境資訊平台</p><div class="xw-home-meta">官方測站即時資料・全台氣象監測・環境分析</div></div>
+      <div class="xw-home-mark">🌦️</div>
+    </section>
+    <section class="xw-location-section" id="xw-home-location">
+      <div class="xw-section-heading"><div><span>YOUR LOCAL WEATHER</span><h2>您目前所在位置的天氣</h2><p>允許定位後，自動比對最近的有效氣象測站。</p></div><span class="xw-location-live">● LOCAL WEATHER</span></div>
+      <div class="xw-location-card"><section class="xw-glass xw-local-card" id="xw-local-card">
+        <div class="location">
+          📍 <b>所在地天氣</b> 臺灣・位置待選
+        </div>
+        <div class="weather-summary">
+          <div>
+            <div class="temperature">--<small>°C</small></div>
+            <div class="condition">等待官方觀測資料</div>
+            <div class="feels">體感溫度 -- ｜ 觀測時間 --</div>
+          </div>
+          <div class="weather-icon">🌤️</div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><label>濕度</label><strong>--<em>%</em></strong></div>
+          <div class="metric"><label>風速</label><strong>--<em>m/s</em></strong></div>
+          <div class="metric"><label>陣風</label><strong>--<em>m/s</em></strong></div>
+          <div class="metric"><label>雨量</label><strong>--<em>mm</em></strong></div>
+        </div></div>
+    </section>
+      <section class="xw-below-dashboard" id="xw-below-dashboard" aria-label="地圖下方即時氣象資訊">
+    <button class="xw-scroll-cue" id="xw-scroll-cue" type="button">↓ 向下查看即時氣象資訊</button>
+    <header class="xw-dashboard-heading">
+      <h2>即時氣象資訊</h2>
+      <p>全台測站最新觀測摘要，往下滑動即可查看完整資訊</p>
+    </header>
+    <div class="xw-dashboard-block">
+      <h3>📊 全台觀測概況</h3>
+      <div class="xw-dashboard-grid" id="xw-dashboard-overview">
+        <div class="xw-dashboard-card"><div class="card-label">全台平均氣溫</div><div class="card-value">--°C</div></div>
+        <div class="xw-dashboard-card"><div class="card-label">有效氣溫測站</div><div class="card-value">-- 站</div></div>
+        <div class="xw-dashboard-card"><div class="card-label">有效雨量測站</div><div class="card-value">-- 站</div></div>
+        <div class="xw-dashboard-card"><div class="card-label">有效風速測站</div><div class="card-value">-- 站</div></div>
+      </div>
+    </div>
+    <div class="xw-dashboard-block">
+      <h3>🌡️ 全台即時極值</h3>
+      <div class="xw-dashboard-grid" id="xw-dashboard-extremes"><div class="xw-dashboard-card">等待測站資料載入</div></div>
+    </div>
+    <div class="xw-dashboard-block">
+      <h3>🧭 各區平均氣溫</h3>
+      <div class="xw-dashboard-grid xw-dashboard-regions" id="xw-dashboard-regions"><div class="xw-dashboard-card">等待測站資料載入</div></div>
+    </div>
+
+  </main>
+
+
+  <section class="xw-map-section" id="xw-map-section" aria-label="全台即時氣象地圖">
+    <div class="xw-section-heading"><div><span>LIVE OBSERVATION MAP</span><h2>全台氣象觀測地圖</h2><p>保留原有全台測站分布與地圖互動；圖層與顯示設定統一由上方導覽列管理。</p></div><span class="xw-map-live">● LIVE</span></div>
+    <div class="xw-map-stage" id="xw-map-stage">  <div id="xuan-map" role="application" aria-label="台灣即時氣象監測地圖"></div></div>
+      <div class="xw-glass xw-bottom-bar" id="live-highlights" aria-label="全台即時觀測極值">
+    <span class="xw-ticker-item">🌡️ 最高 <strong id="xuan-high-temp">--<em>°C</em></strong> <em id="xuan-high-temp-station">--</em></span>
+    <span class="xw-ticker-item">❄️ 最低 <strong id="xuan-low-temp">--<em>°C</em></strong> <em id="xuan-low-temp-station">--</em></span>
+    <span class="xw-ticker-item">💨 陣風 <strong id="xuan-max-gust">--<em>m/s</em></strong> <em id="xuan-max-gust-station">--</em></span>
+    <span class="xw-ticker-item">🌧️ 雨量 <strong id="xuan-max-rain">--<em>mm</em></strong> <em id="xuan-max-rain-station">--</em></span>
+  </div>
+  </section>
+
+
+  <section class="xw-content-shell xw-analytics-shell">
+    <div class="xw-section-heading" id="xw-ranking-section"><div><span>LIVE RANKINGS</span><h2>即時氣象排行</h2><p>依全台測站最新有效觀測資料排序。</p></div></div>
+    <section class="xw-data-panel"><div class="xw-drawer-tabs" role="tablist">
       <button type="button" class="active" data-tab="rankings">🏆 即時排行</button>
       <button type="button" data-tab="regions">🧭 區域分析</button>
       <button type="button" data-tab="stations">🔍 測站 (<span id="xw-station-count">--</span>)</button>
@@ -1074,46 +1194,32 @@ body.xw-map-fullscreen .xw-below-dashboard {display:block!important}
       <div class="xw-tab-pane" id="tab-stations">
         <div id="station-live-list"></div>
       </div>
-    </div>
-  </aside>
-
-  <!-- 底部精簡極值橫條 -->
-  <div class="xw-glass xw-bottom-bar" id="live-highlights" aria-label="全台即時觀測極值">
-    <span class="xw-ticker-item">🌡️ 最高 <strong id="xuan-high-temp">--<em>°C</em></strong> <em id="xuan-high-temp-station">--</em></span>
-    <span class="xw-ticker-item">❄️ 最低 <strong id="xuan-low-temp">--<em>°C</em></strong> <em id="xuan-low-temp-station">--</em></span>
-    <span class="xw-ticker-item">💨 陣風 <strong id="xuan-max-gust">--<em>m/s</em></strong> <em id="xuan-max-gust-station">--</em></span>
-    <span class="xw-ticker-item">🌧️ 雨量 <strong id="xuan-max-rain">--<em>mm</em></strong> <em id="xuan-max-rain-station">--</em></span>
-  </div>
-
-  </section>
-  </section>
-  <section class="xw-below-dashboard" id="xw-below-dashboard" aria-label="地圖下方即時氣象資訊">
-    <button class="xw-scroll-cue" id="xw-scroll-cue" type="button">↓ 向下查看即時氣象資訊</button>
-    <header class="xw-dashboard-heading">
-      <h2>即時氣象資訊</h2>
-      <p>全台測站最新觀測摘要，往下滑動即可查看完整資訊</p>
-    </header>
-    <div class="xw-dashboard-block">
-      <h3>📊 全台觀測概況</h3>
-      <div class="xw-dashboard-grid" id="xw-dashboard-overview">
-        <div class="xw-dashboard-card"><div class="card-label">全台平均氣溫</div><div class="card-value">--°C</div></div>
-        <div class="xw-dashboard-card"><div class="card-label">有效氣溫測站</div><div class="card-value">-- 站</div></div>
-        <div class="xw-dashboard-card"><div class="card-label">有效雨量測站</div><div class="card-value">-- 站</div></div>
-        <div class="xw-dashboard-card"><div class="card-label">有效風速測站</div><div class="card-value">-- 站</div></div>
-      </div>
-    </div>
-    <div class="xw-dashboard-block">
-      <h3>🌡️ 全台即時極值</h3>
-      <div class="xw-dashboard-grid" id="xw-dashboard-extremes"><div class="xw-dashboard-card">等待測站資料載入</div></div>
-    </div>
-    <div class="xw-dashboard-block">
-      <h3>🧭 各區平均氣溫</h3>
-      <div class="xw-dashboard-grid xw-dashboard-regions" id="xw-dashboard-regions"><div class="xw-dashboard-card">等待測站資料載入</div></div>
-    </div>
+    </section>
   </section>
 
+<footer class="xw-footer">Xuan Weather · Taiwan Weather Observation Center</footer>
 <script>
 'use strict';
+
+document.getElementById('xw-nav-layer-toggle')?.addEventListener('click', () => {
+  const panel=document.getElementById('xw-nav-layer-wrap');
+  const button=document.getElementById('xw-nav-layer-toggle');
+  const open=panel.classList.toggle('open');
+  button.setAttribute('aria-expanded',String(open));
+});
+document.querySelectorAll('.xw-page-nav a').forEach(link=>{
+  link.addEventListener('click',()=>{
+    document.querySelectorAll('.xw-page-nav a').forEach(item=>item.classList.toggle('active',item===link));
+    document.getElementById('xw-nav-layer-wrap')?.classList.remove('open');
+    document.getElementById('xw-nav-layer-toggle')?.setAttribute('aria-expanded','false');
+  });
+});
+document.querySelectorAll('.xw-tab-pane').forEach(pane=>{
+  const heading=document.createElement('h3');
+  heading.textContent=pane.id==='tab-rankings'?'🏆 即時氣象排行':pane.id==='tab-regions'?'🧭 區域分析':'🔍 測站查詢';
+  pane.prepend(heading);
+});
+
 
 const DATA_URL = './data/cwa-observations.json';
 const REFRESH_MS = 10 * 60 * 1000;
