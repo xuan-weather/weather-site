@@ -745,6 +745,21 @@ body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#17
 .xuan-today-slot small{display:block;margin-top:4px;color:#8291a5;font-size:9px}
 .xuan-local-empty{width:100%;padding:13px 8px;border:1px dashed #cfdae8;border-radius:11px;color:#8291a5;text-align:center;font-size:10px;line-height:1.6}
 .xuan-local-source{margin:8px 0 0;color:#8291a5;font-size:9px;line-height:1.6}
+.xuan-local-monitor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.xuan-monitor-card{padding:13px;min-height:132px}
+.xuan-monitor-wide{grid-column:1/-1}
+.xuan-monitor-value{display:flex;align-items:baseline;gap:6px;min-width:0}
+.xuan-monitor-value strong{color:#24486d;font-size:29px;line-height:1.15;font-weight:950;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.xuan-monitor-value span{color:#8291a5;font-size:10px;font-weight:750}
+.xuan-monitor-wind-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px}
+.xuan-monitor-wind-grid>div{min-width:0;padding:8px;border:1px solid #e6edf6;border-radius:11px;background:#f8fbff}
+.xuan-monitor-wind-grid .xuan-monitor-value{display:block}
+.xuan-monitor-wind-grid .xuan-monitor-value strong{display:block;font-size:22px}
+.xuan-monitor-wind-grid .xuan-monitor-value span{display:block;margin-top:4px}
+body:not(.light) .xuan-monitor-value strong{color:#e7f0fb}
+body:not(.light) .xuan-monitor-wind-grid>div{background:#1b314b;border-color:#304963}
+@media(max-width:600px){.xuan-local-monitor-grid{gap:8px}.xuan-monitor-card{padding:11px;min-height:124px}.xuan-monitor-value strong{font-size:25px}.xuan-monitor-wind-grid{gap:6px}.xuan-monitor-wind-grid>div{padding:7px}.xuan-monitor-wind-grid .xuan-monitor-value strong{font-size:19px}}
+@media(max-width:360px){.xuan-monitor-wind-grid{grid-template-columns:1fr 1fr}.xuan-monitor-wind-grid>div:first-child{grid-column:1/-1}}
 .xuan-hourly-summary{margin:0 0 8px;color:#61758e;font-size:11px;font-weight:750}
 .xuan-hourly-track{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .xuan-hourly-item{flex:0 0 112px;min-width:112px;padding:11px 9px;border:1px solid #e3ebf5;border-radius:13px;background:#f8fbff;text-align:center;scroll-snap-align:start}
@@ -940,6 +955,37 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
           <div class="xuan-daylight" id="xuan-daylight">請按「重新定位」取得所在地日照資訊</div>
           <p class="xuan-local-source" id="xuan-sun-source">日出日落：Open-Meteo 天文日照資料｜需取得定位座標</p>
         </section>
+        <div class="xuan-local-monitor-grid" aria-label="所在地專業氣象監測">
+          <section class="xuan-local-info-card xuan-monitor-card" aria-label="紫外線監測">
+            <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">UV INDEX</span><h3>☀️ 紫外線監測</h3></div><span class="xuan-local-date" id="xuan-uv-level">等待資料</span></div>
+            <div class="xuan-monitor-value"><strong id="xuan-uv-value">--</strong><span>UV 指數</span></div>
+            <p class="xuan-local-source" id="xuan-uv-meta">資料來源：中央氣象署最近測站觀測</p>
+          </section>
+          <section class="xuan-local-info-card xuan-monitor-card" aria-label="當地降雨監測">
+            <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">LOCAL RAINFALL</span><h3>🌧️ 當地降雨監測</h3></div><span class="xuan-local-date" id="xuan-rain-status">等待資料</span></div>
+            <div class="xuan-monitor-value"><strong id="xuan-rain-value">--</strong><span>mm</span></div>
+            <p class="xuan-local-source" id="xuan-rain-meta">最近測站目前降雨觀測</p>
+          </section>
+          <section class="xuan-local-info-card xuan-monitor-card xuan-monitor-wide" aria-label="風場資訊">
+            <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">LOCAL WIND</span><h3>💨 風場資訊</h3></div><span class="xuan-local-date" id="xuan-wind-status">即時觀測</span></div>
+            <div class="xuan-monitor-wind-grid">
+              <div class="xuan-monitor-value"><strong id="xuan-wind-direction">--</strong><span id="xuan-wind-degrees">風向</span></div>
+              <div class="xuan-monitor-value"><strong id="xuan-wind-speed">--</strong><span>平均風速 m/s</span></div>
+              <div class="xuan-monitor-value"><strong id="xuan-wind-gust">--</strong><span>最大陣風 m/s</span></div>
+            </div>
+            <p class="xuan-local-source" id="xuan-wind-meta">資料來源：中央氣象署最近測站觀測</p>
+          </section>
+          <section class="xuan-local-info-card xuan-monitor-card" aria-label="氣壓監測">
+            <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">AIR PRESSURE</span><h3>📊 氣壓監測</h3></div><span class="xuan-local-date">即時觀測</span></div>
+            <div class="xuan-monitor-value"><strong id="xuan-pressure-value">--</strong><span>hPa</span></div>
+            <p class="xuan-local-source" id="xuan-pressure-meta">測站氣壓｜中央氣象署</p>
+          </section>
+          <section class="xuan-local-info-card xuan-monitor-card" aria-label="能見度監測">
+            <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">VISIBILITY</span><h3>🌫️ 能見度監測</h3></div><span class="xuan-local-date" id="xuan-visibility-status">等待資料</span></div>
+            <div class="xuan-monitor-value"><strong id="xuan-visibility-value">--</strong><span>km</span></div>
+            <p class="xuan-local-source" id="xuan-visibility-meta">資料來源：中央氣象署最近測站觀測</p>
+          </section>
+        </div>
       </div>
 
     </section>
@@ -1159,7 +1205,11 @@ function parseStation(raw) {
     humidity: number(w.RelativeHumidity),
     wind: number(w.WindSpeed),
     gust: number(w.GustInfo?.PeakGustSpeed),
-    rain: number(w.Now?.Precipitation)
+    windDirection: number(w.WindDirection),
+    rain: number(w.Now?.Precipitation),
+    uvIndex: number(w.UVIndex),
+    pressure: number(w.AirPressure),
+    visibility: String(w.VisibilityDescription ?? '').trim()
   };
 }
 
@@ -2036,6 +2086,46 @@ function updateLocal(station) {
 
   if (metrics[3]) metrics[3].innerHTML =
     `${fmt(station.rain)}<em>mm</em>`;
+
+  // 所在地專業監測卡片：統一採用最近有效 CWA 測站的同一筆觀測資料。
+  const uv = station.uvIndex;
+  const uvLevel = uv === null ? '暫無資料'
+    : uv <= 2 ? '低量級'
+    : uv <= 5 ? '中量級'
+    : uv <= 7 ? '高量級'
+    : uv <= 10 ? '非常高'
+    : '危險級';
+  const setCardText = (id,value) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  };
+  setCardText('xuan-uv-value', uv === null ? '--' : uv.toFixed(0));
+  setCardText('xuan-uv-level', uvLevel);
+  setCardText('xuan-uv-meta', `中央氣象署｜${station.name}｜${formatTime(station.time)}`);
+
+  setCardText('xuan-rain-value', station.rain === null ? '--' : station.rain.toFixed(1));
+  setCardText('xuan-rain-status', station.rain === null ? '暫無資料' : station.rain > 0 ? '測得降雨' : '目前無降雨');
+  setCardText('xuan-rain-meta', `最近測站觀測值｜${station.name}｜${formatTime(station.time)}`);
+
+  const directionNames = ['北','北北東','東北','東北東','東','東南東','東南','南南東','南','南南西','西南','西南西','西','西北西','西北','北北西'];
+  const direction = station.windDirection;
+  const directionLabel = direction === null ? '--' : directionNames[Math.round(direction / 22.5) % 16];
+  setCardText('xuan-wind-direction', directionLabel);
+  setCardText('xuan-wind-degrees', direction === null ? '風向暫無資料' : `${Math.round(direction)}°`);
+  setCardText('xuan-wind-speed', station.wind === null ? '--' : station.wind.toFixed(1));
+  setCardText('xuan-wind-gust', station.gust === null ? '--' : station.gust.toFixed(1));
+  setCardText('xuan-wind-meta', `中央氣象署｜${station.name}｜${formatTime(station.time)}`);
+
+  setCardText('xuan-pressure-value', station.pressure === null ? '--' : station.pressure.toFixed(1));
+  setCardText('xuan-pressure-meta', `測站氣壓｜${station.name}｜${formatTime(station.time)}`);
+
+  const visibilityRaw = String(station.visibility || '').trim();
+  const visibilityMissing = !visibilityRaw || visibilityRaw === '-99' || visibilityRaw.toLowerCase() === 'null';
+  const visibilityLabel = visibilityMissing ? '--'
+    : visibilityRaw.replace(/-/g,'–').replace(/^>(.+)$/,'>$1');
+  setCardText('xuan-visibility-value', visibilityLabel);
+  setCardText('xuan-visibility-status', visibilityMissing ? '暫無資料' : '即時觀測');
+  setCardText('xuan-visibility-meta', `中央氣象署｜${station.name}｜${formatTime(station.time)}`);
 
   const status = $('#gps-status');
   if (status) {
