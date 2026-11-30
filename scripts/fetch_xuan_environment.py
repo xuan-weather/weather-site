@@ -83,8 +83,8 @@ def num(v):
 def hydrology():
     # Official WRA open-data resource IDs listed by data.gov.tw.
     endpoints={
-        "reservoir":"https://opendata.wra.gov.tw/api/v2/2be9044c-6e44-4856-aad5-dd108c2e6679?format=JSON",
-        "river":"https://opendata.wra.gov.tw/api/v2/73c4c3de-4045-4765-abeb-89f9f9cd5ff0?format=JSON"
+        "reservoir":"https://data.wra.gov.tw/Service/OpenData.aspx?format=json&id=1602CA19-B224-4CC3-AA31-11B1B124530F",
+        "river":"https://data.wra.gov.tw/Service/OpenData.aspx?format=json&id=2D09DB8B-6A1B-485E-88B5-923A462F475C"
     }
     out={"source":"經濟部水利署開放資料","fetchedAt":NOW,"reservoirs":[],"rivers":[],"warnings":[]}
     for kind,url in endpoints.items():
@@ -114,7 +114,7 @@ def hydrology():
                 else:
                     level=num(pick(row,"WaterLevel","waterlevel"))
                     if level is None: continue
-                    sid=pick(row,"ObservatoryIdentifier","ST_NO","StationId","StationID","stationid")
+                    sid=pick(row,"StationIdentifier","ObservatoryIdentifier","ST_NO","StationId","StationID","stationid")
                     out["rivers"].append({
                         "name":str(pick(row,"StationName","ObservatoryName","Name","stationname") or sid or "水位站"),
                         "stationId":str(sid or ""),
