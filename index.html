@@ -2336,10 +2336,21 @@ startWeather();
     const groups=Array.isArray(roots)?roots:[roots];
     const all=[];
     groups.forEach(group=>{
-      const children=group?.location || group?.Location || group?.locations || [];
-      if(Array.isArray(children)) children.forEach(loc=>all.push(loc));
+      const children=group?.location || group?.Location || group?.locations || group?.Locations || [];
+      const county=group?.locationsName || group?.LocationsName || group?.locationName || group?.LocationName || '';
+      if(Array.isArray(children)) children.forEach(loc=>all.push({...loc,__countyName:county}));
     });
     return all;
+  }
+  function forecastRegion(county){
+    const regions={
+      '北部':['臺北市','台北市','新北市','基隆市','桃園市','新竹市','新竹縣'],
+      '中部':['苗栗縣','臺中市','台中市','彰化縣','南投縣','雲林縣'],
+      '南部':['嘉義市','嘉義縣','臺南市','台南市','高雄市','屏東縣'],
+      '東部':['宜蘭縣','花蓮縣','臺東縣','台東縣'],
+      '離島':['澎湖縣','金門縣','連江縣']
+    };
+    return Object.keys(regions).find(region=>regions[region].includes(county)) || '其他';
   }
   function elementName(element){return String(element?.elementName || element?.ElementName || '').replace(/\s/g,'').toLowerCase();}
   function getElement(elements,aliases){
@@ -2438,23 +2449,36 @@ startWeather();
       const label=Number.isFinite(time)?new Date(time).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}):String(s.time).slice(11,16);
       return '<article class="xuan-forecast-card"><time>'+esc(label)+'</time><span class="xuan-forecast-icon">'+weatherIcon(s.weather)+'</span><div class="xuan-forecast-weather">'+esc(s.weather||'天氣資料未提供')+'</div><strong class="xuan-forecast-temp">'+(s.temperature===null?'--':s.temperature)+'°C</strong><div class="xuan-forecast-meta"><span>🌧️ 降雨 '+(s.rain===null?'--':s.rain)+'%</span><span>💧 濕度 '+(s.humidity===null?'--':s.humidity)+'%</span><span>💨 風速 '+(s.wind===null?'--':s.wind)+' m/s</span></div></article>';
     }).join('');
-    text('xuan-forecast-meta','資料來源：中央氣象署 F-D0047-093｜'+forecastLocations.length+' 個鄉鎮資料｜資料更新時間：'+(forecastUpdatedAt||'未提供')+'｜預報時段依官方發布時間呈現');
+    text('xuan-forecast-meta','資料來源：中央氣象署官方鄉鎮預報｜'+forecastLocations.length+' 個鄉鎮資料｜資料更新時間：'+(forecastUpdatedAt||'未提供')+'｜預報時段依官方發布時間呈現');
   }
   function loadForecast(raw){
     const locations=getLocations(raw);
-    forecastLocations=locations.map(normalizeLocation).filter(l=>l.slots.length).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));
+    forecastLocations=locations.map(loc=>({...normalizeLocation(loc),county:loc.__countyName || loc.county || loc.CountyName || loc.AdministrativeAreaName || ''}))
+      .filter(l=>l.slots.length)
+      .sort((a,b)=>forecastRegion(a.county).localeCompare(forecastRegion(b.county),'zh-Hant') || a.county.localeCompare(b.county,'zh-Hant') || a.name.localeCompare(b.name,'zh-Hant'));
     forecastUpdatedAt=raw.updatedAt || raw.records?.datasetDescription || '';
     const select=el('xuan-forecast-location');
     if(select){
-      const previous=select.value;
-      select.innerHTML=forecastLocations.map((loc,i)=>'<option value="'+i+'">'+esc(loc.name)+'</option>').join('');
-      if(previous!=='' && forecastLocations[Number(previous)]) select.value=previous;
-      // 若 GPS 已選定最近測站，優先尋找同鄉鎮；否則先顯示資料集第一筆。
-      const locationLabel=el('location-label')?.textContent || '';
-      const town=locationLabel.split('・')[1] || '';
-      if(town){
-        const match=forecastLocations.findIndex(l=>l.name.includes(town));
-        if(match>=0 && previous==='') select.value=String(match);
+      const previous=select.selectedOptions?.[0]?.dataset?.key || '';
+      const regions=['北部','中部','南部','東部','離島','其他'];
+      select.innerHTML=regions.map(region=>{
+        const items=forecastLocations.map((loc,i)=>({loc,i})).filter(item=>forecastRegion(item.loc.county)===region);
+        if(!items.length) return '';
+        return '<optgroup label="'+region+'">'+items.map(({loc,i})=>{
+          const key=loc.county+'|'+loc.name;
+          const label=(loc.county?loc.county+'・':'')+loc.name;
+          return '<option value="'+i+'" data-key="'+esc(key)+'">'+esc(label)+'</option>';
+        }).join('')+'</optgroup>';
+      }).join('');
+      const previousIndex=forecastLocations.findIndex(loc=>(loc.county+'|'+loc.name)===previous);
+      if(previousIndex>=0) select.value=String(previousIndex);
+      else {
+        const locationLabel=el('location-label')?.textContent || '';
+        const town=locationLabel.split('・')[1] || '';
+        if(town){
+          const match=forecastLocations.findIndex(l=>l.name.includes(town));
+          if(match>=0) select.value=String(match);
+        }
       }
     }
     renderForecast();
