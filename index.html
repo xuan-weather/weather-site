@@ -2053,11 +2053,16 @@ function updateLocal(station) {
     status.dataset.state = 'success';
   }
 
-  // 將所在地座標同步給日照資訊；優先採 GPS，否則使用最近測站座標。
-  window.dispatchEvent(new CustomEvent('xuan-location-updated',{detail:{
-    lat:gpsPosition?.lat ?? station.lat, lon:gpsPosition?.lon ?? station.lon,
-    county:station.county, town:station.town, station:station.name
-  }}));
+  // 保存最新所在地資訊，避免定位事件早於逐時預報模組啟動而遺失。
+  const xuanLocationDetail = {
+    lat:gpsPosition?.lat ?? station.lat,
+    lon:gpsPosition?.lon ?? station.lon,
+    county:station.county,
+    town:station.town,
+    station:station.name
+  };
+  window.xuanCurrentLocation = xuanLocationDetail;
+  window.dispatchEvent(new CustomEvent('xuan-location-updated',{detail:xuanLocationDetail}));
   drawMarkers();
 }
 /* iPhone GPS */
@@ -2676,6 +2681,9 @@ startWeather();
     forecastLocations=locations.map(loc=>({...normalizeLocation(loc),county:String(loc.__countyName || loc.locationsName || loc.LocationsName || loc.county || loc.CountyName || loc.AdministrativeAreaName || '').trim()}))
       .filter(l=>l.slots.length && l.county)
       .sort((a,b)=>a.county.localeCompare(b.county,'zh-Hant') || a.name.localeCompare(b.name,'zh-Hant'));
+    if (!forecastLocations.length) {
+      throw new Error('預報 JSON 已載入，但解析後沒有有效鄉鎮資料；請檢查 records.Locations、Location 與 weatherElement 欄位');
+    }
     forecastUpdatedAt=raw.updatedAt || raw.records?.datasetDescription || '';
     const counties=[...new Set(forecastLocations.map(loc=>loc.county))];
     const locationLabel=el('location-label')?.textContent || '';
@@ -2727,7 +2735,8 @@ startWeather();
     renderForecast();
   });
   // 保存最新定位；若 GPS 比預報資料先完成，也會在預報載入後補做同步。
-  let pendingXuanLocation = null;
+  // 先讀取主頁定位模組已保存的所在地；即使錯過事件也能同步。
+  let pendingXuanLocation = window.xuanCurrentLocation || null;
   function syncForecastToLocation(detail){
     if(!detail || !forecastLocations.length)return false;
     const normalizeName=value=>String(value||'').replace(/台/g,'臺').trim();
@@ -2750,6 +2759,9 @@ startWeather();
     pendingXuanLocation=event.detail || null;
     syncForecastToLocation(pendingXuanLocation);
   });
+  // 若主頁先完成定位，補做一次所在地同步；若預報稍後才完成，
+  // loadForecast() 也會再使用 pendingXuanLocation 配對鄉鎮。
+  if (pendingXuanLocation) syncForecastToLocation(pendingXuanLocation);
   window.loadXuanHomepageExtraData=loadExtraData;
   loadExtraData();
   setInterval(loadExtraData,30*60*1000);
