@@ -69,8 +69,12 @@ def fetch_dataset(dataset_id):
 
         except urllib.error.HTTPError as error:
             retryable = error.code == 429 or 500 <= error.code < 600
-            if not retryable or attempt == max_attempts:
-                raise
+            if not retryable:
+                print(f"{dataset_id} 不可重試的 HTTP {error.code}，改用快取", flush=True)
+                break
+            if attempt == max_attempts:
+                print(f"{dataset_id} 已達重試上限，改用快取", flush=True)
+                break
             print(
                 f"{dataset_id} HTTP {error.code}，稍後重試",
                 flush=True,
@@ -81,9 +85,11 @@ def fetch_dataset(dataset_id):
             socket.timeout,
             ConnectionError,
             json.JSONDecodeError,
+            ValueError,
         ) as error:
             if attempt == max_attempts:
-                raise
+                print(f"{dataset_id} 已達重試上限，改用快取：{error}", flush=True)
+                break
             print(
                 f"{dataset_id} 暫時性連線／讀取錯誤：{error}",
                 flush=True,
