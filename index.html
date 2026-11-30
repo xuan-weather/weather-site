@@ -2459,7 +2459,7 @@ startWeather();
     forecastUpdatedAt=raw.updatedAt || raw.records?.datasetDescription || '';
     const select=el('xuan-forecast-location');
     if(select){
-      const previous=select.selectedOptions?.[0]?.dataset?.key || '';
+      const previousLabel=select.selectedOptions?.[0]?.textContent || '';
       const regions=['北部','中部','南部','東部','離島','其他'];
       select.innerHTML=regions.map(region=>{
         const items=forecastLocations.map((loc,i)=>({loc,i})).filter(item=>forecastRegion(item.loc.county)===region);
@@ -2470,7 +2470,7 @@ startWeather();
           return '<option value="'+i+'" data-key="'+esc(key)+'">'+esc(label)+'</option>';
         }).join('')+'</optgroup>';
       }).join('');
-      const previousIndex=forecastLocations.findIndex(loc=>(loc.county+'|'+loc.name)===previous);
+      const previousIndex=forecastLocations.findIndex(loc=>((loc.county?loc.county+'・':'')+loc.name)===previousLabel || (loc.county+'|'+loc.name)===previousLabel);
       if(previousIndex>=0) select.value=String(previousIndex);
       else {
         const locationLabel=el('location-label')?.textContent || '';
