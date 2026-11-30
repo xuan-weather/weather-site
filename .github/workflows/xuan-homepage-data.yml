@@ -43,38 +43,75 @@ jobs:
           if not cwa_key:
               raise SystemExit("Missing repository secret: CWA_API_KEY")
 
-          forecast = None
-          selected_dataset = None
-          last_error = None
-          # Prefer the all-township dataset; fall back to official Taiwan-wide forecast datasets.
-          for dataset_id in ("F-D0047-093", "F-D0047-091", "F-D0047-089"):
-              try:
-                  candidate = get_json(f"https://opendata.cwa.gov.tw/api/v1/rest/datastore/{dataset_id}", {
-                      "Authorization":cwa_key, "format":"JSON"
-                  })
-                  if str(candidate.get("success","")).lower() not in ("true","1"):
-                      raise RuntimeError(f"CWA {dataset_id} returned unsuccessful response: {candidate.get('message','no message')}")
-                  candidate_records = candidate.get("records",{})
-                  candidate_locations = (candidate_records.get("locations") or candidate_records.get("Locations") or []) if isinstance(candidate_records,dict) else []
-                  count = sum(len(group.get("location") or group.get("Location") or []) for group in candidate_locations if isinstance(group,dict))
-                  if not isinstance(candidate_locations,list) or not candidate_locations or count < 300:
-                      raise RuntimeError(f"CWA {dataset_id} returned insufficient nationwide townships: {count}")
-                  forecast = candidate
-                  records = candidate_records
-                  locations = candidate_locations
-                  township_count = count
-                  selected_dataset = dataset_id
-                  print(f"Using CWA dataset {dataset_id}; township locations: {township_count}")
-                  break
-              except Exception as exc:
-                  last_error = exc
-                  print(f"Dataset {dataset_id} unavailable: {exc}")
-          if forecast is None:
-              raise RuntimeError(f"All official nationwide forecast datasets failed. Last error: {last_error}")
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          # F-D0047-093 currently returns 404. Fetch each county/city's official township forecast dataset instead.
+          counties = [
+              ("宜蘭縣","001"),("桃園市","005"),("新竹縣","009"),("苗栗縣","013"),
+              ("彰化縣","017"),("南投縣","021"),("雲林縣","025"),("嘉義縣","029"),
+              ("屏東縣","033"),("臺東縣","037"),("花蓮縣","041"),("澎湖縣","045"),
+              ("基隆市","049"),("新竹市","053"),("嘉義市","057"),("臺北市","061"),
+              ("高雄市","065"),("新北市","069"),("臺中市","073"),("臺南市","077"),
+              ("連江縣","081"),("金門縣","085")
+          ]
+          def fetch_county(item):
+              county_name, code = item
+              dataset_id = "F-D0047-" + code
+              data = get_json(f"https://opendata.cwa.gov.tw/api/v1/rest/datastore/{dataset_id}", {
+                  "Authorization":cwa_key, "format":"JSON"
+              })
+              if str(data.get("success","")).lower() not in ("true","1"):
+                  raise RuntimeError(f"{county_name} {dataset_id}: {data.get('message','API unsuccessful')}")
+              records = data.get("records",{})
+              root = (records.get("locations") or records.get("Locations") or records.get("location") or records.get("Location")) if isinstance(records,dict) else None
+              if isinstance(root,dict):
+                  groups = [root]
+              elif isinstance(root,list):
+                  groups = root
+              else:
+                  raise RuntimeError(f"{county_name} {dataset_id}: missing locations object")
+              # Some county endpoints expose one county group; others expose a direct list of townships.
+              townships = []
+              normalized_groups = []
+              for group in groups:
+                  if not isinstance(group,dict):
+                      continue
+                  children = group.get("location") or group.get("Location") or group.get("locations") or group.get("Locations")
+                  if isinstance(children,list) and children:
+                      normalized_groups.append(group)
+                      townships.extend(children)
+                  elif group.get("locationName") or group.get("LocationName"):
+                      townships.append(group)
+              if not townships:
+                  raise RuntimeError(f"{county_name} {dataset_id}: no township records; root type={type(root).__name__}")
+              # Preserve the official group shape expected by the homepage parser.
+              if not normalized_groups:
+                  normalized_groups = [{"locationsName":county_name,"location":townships}]
+              return county_name, dataset_id, normalized_groups, len(townships)
+          combined_groups = []
+          county_errors = []
+          township_total = 0
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              futures = {pool.submit(fetch_county,item):item for item in counties}
+              for future in as_completed(futures):
+                  county_name, code = futures[future]
+                  try:
+                      name, dataset_id, groups, count = future.result()
+                      combined_groups.extend(groups)
+                      township_total += count
+                      print(f"OK {name} {dataset_id}: {count} townships")
+                  except Exception as exc:
+                      county_errors.append(f"{county_name} F-D0047-{code}: {exc}")
+                      print("FAILED",county_errors[-1])
+          if county_errors:
+              raise RuntimeError("Nationwide township forecast incomplete: " + " | ".join(county_errors))
+          if township_total < 350:
+              raise RuntimeError(f"Expected 368 township records; received only {township_total}")
+          records = {"Locations":combined_groups}
+          selected_dataset = "22 county/city F-D0047 township datasets"
           (out/"cwa-forecast-24h.json").write_text(json.dumps({
-              "success":True,"updatedAt":now,"source":"CWA "+selected_dataset,"datasetId":selected_dataset,"townshipCount":township_count,"records":records
+              "success":True,"updatedAt":now,"source":"CWA "+selected_dataset,"datasetId":selected_dataset,"townshipCount":township_total,"records":records
           },ensure_ascii=False),encoding="utf-8")
-          print("Fetched CWA dataset:",selected_dataset,"groups:",len(locations),"townships:",township_count)
+          print("Fetched CWA datasets:",selected_dataset,"groups:",len(combined_groups),"townships:",township_total)
           PY
       - name: Commit refreshed JSON
         run: |
