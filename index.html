@@ -745,6 +745,15 @@ body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#17
 .xuan-today-slot small{display:block;margin-top:4px;color:#8291a5;font-size:9px}
 .xuan-local-empty{width:100%;padding:13px 8px;border:1px dashed #cfdae8;border-radius:11px;color:#8291a5;text-align:center;font-size:10px;line-height:1.6}
 .xuan-local-source{margin:8px 0 0;color:#8291a5;font-size:9px;line-height:1.6}
+.xuan-hourly-summary{margin:0 0 8px;color:#61758e;font-size:11px;font-weight:750}
+.xuan-hourly-track{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.xuan-hourly-item{flex:0 0 112px;min-width:112px;padding:11px 9px;border:1px solid #e3ebf5;border-radius:13px;background:#f8fbff;text-align:center;scroll-snap-align:start}
+.xuan-hourly-item time{display:block;color:#7890aa;font-size:11px;font-weight:850}
+.xuan-hourly-item .wx-icon{display:block;margin:8px 0 5px;font-size:25px}
+.xuan-hourly-item .wx-desc{min-height:30px;color:#61758e;font-size:10px;line-height:1.4}
+.xuan-hourly-item strong{display:block;margin:5px 0;color:#24486d;font-size:22px;font-weight:900}
+.xuan-hourly-item .wx-meta{display:grid;gap:4px;color:#7b8da3;font-size:9px}
+@media(prefers-color-scheme:dark){.xuan-hourly-item{background:#17283b;border-color:#34475d}.xuan-hourly-item strong{color:#d9e9ff}.xuan-hourly-item .wx-desc,.xuan-hourly-item .wx-meta{color:#a9bbcf}}
 .xuan-sun-arc{height:42px;margin:1px 4px 7px;border-bottom:2px solid #f2c66d;border-radius:0 0 50% 50%;position:relative;background:linear-gradient(180deg,rgba(255,218,139,.04),rgba(255,218,139,.2))}
 .xuan-sun-arc span{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);font-size:25px;filter:drop-shadow(0 2px 4px #eab85a55)}
 .xuan-sun-times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -930,6 +939,15 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
           </div>
           <div class="xuan-daylight" id="xuan-daylight">請按「重新定位」取得所在地日照資訊</div>
           <p class="xuan-local-source" id="xuan-sun-source">日出日落：Open-Meteo 天文日照資料｜需取得定位座標</p>
+        </section>
+        <section class="xuan-local-info-card xuan-hourly-card" aria-label="所在地逐時天氣預報">
+          <div class="xuan-local-info-head">
+            <div><span class="xuan-local-kicker">HOURLY WEATHER FORECAST</span><h3>🕒 未來天氣預報</h3></div>
+            <span class="xuan-local-date" id="xuan-hourly-location">等待定位</span>
+          </div>
+          <div class="xuan-hourly-summary" id="xuan-hourly-summary">正在載入所在地預報…</div>
+          <div class="xuan-hourly-track" id="xuan-hourly-track"><div class="xuan-local-empty">取得所在地後顯示未來天氣</div></div>
+          <p class="xuan-local-source" id="xuan-hourly-source">資料來源：中央氣象署官方鄉鎮預報｜依官方發布時段更新</p>
         </section>
       </div>
 
@@ -2588,12 +2606,46 @@ startWeather();
   el('xuan-fav-add')?.addEventListener('click',addFavorite);
   el('xuan-fav-grid')?.addEventListener('click',event=>{const b=event.target.closest('[data-fav-remove]');if(!b)return;favoriteLocations.splice(Number(b.dataset.favRemove),1);saveFavorites();renderFavorites();});
 
+  function renderLocalHourly(selected){
+    const track=el('xuan-hourly-track');
+    const summary=el('xuan-hourly-summary');
+    const place=el('xuan-hourly-location');
+    const source=el('xuan-hourly-source');
+    if(!track||!summary)return;
+    if(!selected){
+      if(place)place.textContent='等待定位';
+      summary.textContent='尚未取得所在地鄉鎮預報';
+      track.innerHTML='<div class="xuan-local-empty">定位完成並取得官方預報後，會自動顯示未來 12 小時天氣</div>';
+      if(source)source.textContent='資料來源：中央氣象署官方鄉鎮預報｜等待所在地資料';
+      return;
+    }
+    if(place)place.textContent=(selected.county?selected.county+'・':'')+selected.name;
+    const now=Date.now();
+    const slots=selected.slots.filter(slot=>{
+      const time=Date.parse(slot.time);
+      return Number.isFinite(time)&&time>=now-30*60*1000&&time<=now+12*60*60*1000;
+    }).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
+    if(!slots.length){
+      summary.textContent='目前沒有未來 12 小時的官方預報時段';
+      track.innerHTML='<div class="xuan-local-empty">官方尚未提供可用的未來預報時段，請稍後再查看</div>';
+    }else{
+      const first=slots[0];
+      summary.textContent='目前預報 '+(first.temperature===null?'氣溫未提供':first.temperature+'°C')+'｜'+(first.weather||'天氣現象未提供')+'｜未來 '+slots.length+' 個官方預報時段';
+      track.innerHTML=slots.map(slot=>{
+        const time=new Date(slot.time);
+        const label=time.toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false});
+        return '<article class="xuan-hourly-item"><time>'+esc(label)+'</time><span class="wx-icon">'+weatherIcon(slot.weather)+'</span><div class="wx-desc">'+esc(slot.weather||'天氣未提供')+'</div><strong>'+(slot.temperature===null?'--':esc(slot.temperature))+'°</strong><div class="wx-meta"><span>🌧️ 降雨 '+(slot.rain===null?'--':esc(slot.rain))+'%</span><span>💧 濕度 '+(slot.humidity===null?'--':esc(slot.humidity))+'%</span><span>💨 風速 '+(slot.wind===null?'--':esc(slot.wind))+' m/s</span></div></article>';
+      }).join('');
+    }
+    if(source)source.textContent='資料來源：中央氣象署官方鄉鎮預報｜資料更新時間：'+(forecastUpdatedAt||'未提供')+'｜顯示官方發布時段，非逐分鐘推估';
+  }
   function renderForecast(){
     const summary=el('xuan-forecast-summary');
     const track=el('xuan-forecast-track');
     if(!summary||!track) return;
     renderForecastPicker();
     const selected=forecastLocations[selectedForecastIndex];
+    renderLocalHourly(selected || null);
     window.renderXuanTodayForecast?.(selected || null);
     if(!selected){track.innerHTML='<div class="xuan-forecast-empty">目前沒有可顯示的鄉鎮預報資料</div>';return;}
     const now=Date.now();
