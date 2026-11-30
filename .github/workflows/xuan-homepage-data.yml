@@ -31,34 +31,50 @@ jobs:
           def get_json(url, params):
               url += "?" + urllib.parse.urlencode(params)
               req = urllib.request.Request(url, headers={"User-Agent":"XuanWeather/1.0"})
-              with urllib.request.urlopen(req, timeout=45) as response:
-                  payload = json.loads(response.read().decode("utf-8"))
-              return payload
+              try:
+                  with urllib.request.urlopen(req, timeout=45) as response:
+                      payload = json.loads(response.read().decode("utf-8"))
+                  return payload
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode("utf-8", errors="replace")[:500]
+                  raise RuntimeError(f"Official API HTTP {exc.code}: {url} | {detail}") from exc
 
           cwa_key = os.environ.get("CWA_API_KEY", "").strip()
           if not cwa_key:
               raise SystemExit("Missing repository secret: CWA_API_KEY")
 
-          forecast = get_json("https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-093", {
-              "Authorization":cwa_key, "format":"JSON"
-          })
-          if str(forecast.get("success","")).lower() not in ("true","1"):
-              raise RuntimeError("CWA F-D0047-093 API returned an unsuccessful response")
-          records = forecast.get("records",{})
-          # CWA F-D0047-093 uses the capitalized JSON keys Locations / Location.
-          locations = (records.get("locations") or records.get("Locations") or []) if isinstance(records,dict) else []
-          if not isinstance(locations,list) or not locations:
-              raise RuntimeError("CWA F-D0047-093 response has no records.Locations array")
-          township_count = sum(
-              len(group.get("location") or group.get("Location") or [])
-              for group in locations if isinstance(group,dict)
-          )
-          if township_count < 300:
-              raise RuntimeError(f"Expected nationwide township data; received only {township_count} locations")
+          forecast = None
+          selected_dataset = None
+          last_error = None
+          # Prefer the all-township dataset; fall back to official Taiwan-wide forecast datasets.
+          for dataset_id in ("F-D0047-093", "F-D0047-091", "F-D0047-089"):
+              try:
+                  candidate = get_json(f"https://opendata.cwa.gov.tw/api/v1/rest/datastore/{dataset_id}", {
+                      "Authorization":cwa_key, "format":"JSON"
+                  })
+                  if str(candidate.get("success","")).lower() not in ("true","1"):
+                      raise RuntimeError(f"CWA {dataset_id} returned unsuccessful response: {candidate.get('message','no message')}")
+                  candidate_records = candidate.get("records",{})
+                  candidate_locations = (candidate_records.get("locations") or candidate_records.get("Locations") or []) if isinstance(candidate_records,dict) else []
+                  count = sum(len(group.get("location") or group.get("Location") or []) for group in candidate_locations if isinstance(group,dict))
+                  if not isinstance(candidate_locations,list) or not candidate_locations or count < 300:
+                      raise RuntimeError(f"CWA {dataset_id} returned insufficient nationwide townships: {count}")
+                  forecast = candidate
+                  records = candidate_records
+                  locations = candidate_locations
+                  township_count = count
+                  selected_dataset = dataset_id
+                  print(f"Using CWA dataset {dataset_id}; township locations: {township_count}")
+                  break
+              except Exception as exc:
+                  last_error = exc
+                  print(f"Dataset {dataset_id} unavailable: {exc}")
+          if forecast is None:
+              raise RuntimeError(f"All official nationwide forecast datasets failed. Last error: {last_error}")
           (out/"cwa-forecast-24h.json").write_text(json.dumps({
-              "success":True,"updatedAt":now,"source":"CWA F-D0047-093","records":records
+              "success":True,"updatedAt":now,"source":"CWA "+selected_dataset,"datasetId":selected_dataset,"townshipCount":township_count,"records":records
           },ensure_ascii=False),encoding="utf-8")
-          print("Fetched CWA township groups:",len(locations),"townships:",township_count)
+          print("Fetched CWA dataset:",selected_dataset,"groups:",len(locations),"townships:",township_count)
           PY
       - name: Commit refreshed JSON
         run: |
