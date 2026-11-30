@@ -709,6 +709,23 @@ body:not(.light) .xuan-risk-chip{background:#1b3553;color:#b8d9fb}
 }
 </style>
 
+
+<style id="xuan-alert-favorites-styles">
+.xuan-alert-section,.xuan-favorite-section{margin:26px 0 32px;scroll-margin-top:100px}
+.xuan-alert-panel,.xuan-favorite-panel{padding:18px;border:1px solid rgba(135,159,189,.22);border-radius:22px;background:rgba(255,255,255,.95);box-shadow:var(--xw-shadow)}
+.xuan-alert-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:13px}
+.xuan-alert-stat{padding:12px;border:1px solid #e2eaf4;border-radius:14px;background:#f7faff}.xuan-alert-stat small{display:block;color:#8291a5;font-size:11px}.xuan-alert-stat strong{display:block;margin-top:4px;color:#1b3556;font-size:22px;font-weight:900}
+#xuan-alert-map{height:340px;min-height:280px;border-radius:16px;border:1px solid #dce6f2;overflow:hidden;background:#eaf1f8}
+.xuan-alert-legend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;color:#718198;font-size:11px}.xuan-alert-legend span{display:inline-flex;align-items:center;gap:5px}.xuan-alert-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#dc5555}
+.xuan-alert-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.xuan-alert-item{padding:12px;border:1px solid #e2eaf4;border-radius:14px;background:#fff;min-width:0}.xuan-alert-item b{display:block;color:#243d59;font-size:13px}.xuan-alert-item small{display:block;color:#8291a5;font-size:10px;margin-top:4px;line-height:1.6}.xuan-alert-type{display:inline-block;margin-top:7px;padding:4px 8px;border-radius:99px;background:#fff0e8;color:#bd5c2c;font-size:10px;font-weight:850}
+.xuan-fav-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end;margin-bottom:13px}.xuan-fav-field label{display:block;margin-bottom:5px;color:#718198;font-size:11px;font-weight:800}.xuan-fav-field select,.xuan-fav-add{width:100%;min-height:42px;padding:9px 11px;border:1px solid #d9e4f1;border-radius:12px;background:#fff;color:#304863;font:inherit;font-size:12px}.xuan-fav-add{background:#2f75bd;color:white;border-color:#2f75bd;font-weight:850;cursor:pointer;white-space:nowrap}.xuan-fav-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.xuan-fav-card{position:relative;padding:14px;border:1px solid #e1eaf4;border-radius:15px;background:#fff;min-width:0}.xuan-fav-card h3{margin:0;color:#1b3556;font-size:14px}.xuan-fav-card .xuan-fav-time{margin-top:4px;color:#8291a5;font-size:10px}.xuan-fav-weather{display:flex;align-items:center;gap:12px;margin-top:10px}.xuan-fav-weather strong{font-size:25px;color:#1b3556}.xuan-fav-weather span{color:#718198;font-size:11px}.xuan-fav-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:9px;color:#718198;font-size:10px}.xuan-fav-remove{position:absolute;right:10px;top:9px;border:0;background:transparent;color:#9aa9bd;font-size:18px;cursor:pointer}.xuan-fav-empty{padding:20px;border:1px dashed #cbd9e9;border-radius:14px;color:#8291a5;text-align:center;font-size:12px;line-height:1.7}
+body:not(.light) .xuan-alert-panel,body:not(.light) .xuan-favorite-panel,body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#122238;border-color:#29415e;color:#e7f0fb}
+body:not(.light) .xuan-alert-stat,body:not(.light) .xuan-fav-field select{background:#172b44;border-color:#2b4360;color:#e7f0fb}
+body:not(.light) .xuan-alert-stat strong,body:not(.light) .xuan-alert-item b,body:not(.light) .xuan-fav-card h3,body:not(.light) .xuan-fav-weather strong{color:#e7f0fb}
+body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#172b44;border-color:#2b4360}
+@media(max-width:600px){#xuan-alert-map{height:290px;min-height:250px}.xuan-alert-panel,.xuan-favorite-panel{padding:12px}.xuan-alert-list,.xuan-fav-grid{grid-template-columns:1fr}.xuan-fav-controls{grid-template-columns:1fr 1fr}.xuan-fav-add{grid-column:1/-1}.xuan-alert-stat{padding:9px}.xuan-alert-stat strong{font-size:19px}}
+</style>
+
 </head>
 
 <body>
@@ -760,6 +777,8 @@ body:not(.light) .xuan-risk-chip{background:#1b3553;color:#b8d9fb}
     <div class="xuan-center-panel"><div class="xuan-entry-grid">
       <a class="xuan-entry" href="#live-weather"><span class="xuan-entry-icon">🌦️</span><span><b>即時氣象總覽</b><small>所在地天氣、全台觀測與即時極值</small></span></a>
       <a class="xuan-entry" href="#nationwide-air-quality"><span class="xuan-entry-icon">🌱</span><span><b>空氣品質中心</b><small>AQI、PM2.5 與污染物觀測</small></span></a>
+      <a class="xuan-entry" href="#xuan-weather-alerts"><span class="xuan-entry-icon">🚨</span><span><b>氣象災害警戒地圖</b><small>全台官方警特報與影響縣市</small></span></a>
+      <a class="xuan-entry" href="#xuan-weather-favorites"><span class="xuan-entry-icon">📍</span><span><b>多地點天氣收藏</b><small>收藏常用縣市鄉鎮並比較預報</small></span></a>
     </div></div>
   </section>
 
@@ -973,6 +992,36 @@ body:not(.light) .xuan-risk-chip{background:#1b3553;color:#b8d9fb}
 
 
 
+
+
+  <!-- 全台氣象災害警戒地圖：使用既有 CWA 警特報同步資料 -->
+  <section class="xuan-alert-section" id="xuan-weather-alerts" aria-label="全台氣象災害警戒地圖">
+    <div class="xuan-feature-heading"><div><span class="xuan-kicker">NATIONWIDE WEATHER ALERTS</span><h2>🚨 全台氣象災害警戒地圖</h2><p>中央氣象署官方警特報｜依警報涵蓋縣市標示</p></div><span class="xuan-live-pill"><i></i> 官方警特報</span></div>
+    <div class="xuan-alert-panel">      <div class="xuan-alert-summary">
+        <div class="xuan-alert-stat"><small>有效警特報</small><strong id="xuan-alert-count">--</strong></div>
+        <div class="xuan-alert-stat"><small>影響縣市</small><strong id="xuan-alert-county-count">--</strong></div>
+        <div class="xuan-alert-stat"><small>資料更新時間</small><strong id="xuan-alert-updated" style="font-size:13px">讀取中</strong></div>
+      </div>
+      <div id="xuan-alert-map" role="img" aria-label="台灣各縣市氣象警特報分布地圖"></div>
+      <div class="xuan-alert-legend"><span><i class="xuan-alert-dot"></i> 有效警特報縣市</span><span>地圖標記為縣市代表位置，非警戒區域邊界</span></div>
+      <div id="xuan-alert-list" class="xuan-alert-list"><div class="xuan-fav-empty">正在載入中央氣象署警特報資料…</div></div>
+      <div class="xuan-source-note" id="xuan-alert-source">資料來源：中央氣象署 W-C0033-001｜等待資料同步</div>
+    </div>
+  </section>
+
+  <!-- 多地點天氣收藏：獨立卡片，不與所在地天氣混在一起 -->
+  <section class="xuan-favorite-section" id="xuan-weather-favorites" aria-label="多地點天氣收藏">
+    <div class="xuan-feature-heading"><div><span class="xuan-kicker">MY SAVED WEATHER LOCATIONS</span><h2>📍 多地點天氣收藏</h2><p>收藏住家、公司或常去地點，快速比較各地預報</p></div><span class="xuan-live-pill"><i></i> 本機保存</span></div>
+    <div class="xuan-favorite-panel">
+      <div class="xuan-fav-controls">
+        <div class="xuan-fav-field"><label for="xuan-fav-county">選擇縣市</label><select id="xuan-fav-county"><option value="">等待預報資料</option></select></div>
+        <div class="xuan-fav-field"><label for="xuan-fav-town">選擇鄉鎮市區</label><select id="xuan-fav-town"><option value="">請先選擇縣市</option></select></div>
+        <button type="button" class="xuan-fav-add" id="xuan-fav-add">＋ 加入收藏</button>
+      </div>
+      <div id="xuan-fav-grid" class="xuan-fav-grid"><div class="xuan-fav-empty">選擇縣市與鄉鎮後，按「加入收藏」即可建立自己的天氣清單</div></div>
+      <div class="xuan-source-note" id="xuan-fav-meta">預報來源：中央氣象署官方鄉鎮預報｜收藏資料只儲存在目前裝置的瀏覽器</div>
+    </div>
+  </section>
 
   <!-- =====================================
        頁尾
@@ -1947,8 +1996,7 @@ function updateLocal(station) {
   if (icon) {
     const weatherText = String(station.weather || '');
     icon.textContent = /雨|雷|陣雨|豪雨/.test(weatherText) ? '🌧️'
-      : /陰|多雲/.test(weatherText) ? '⛅' : '🌤️';
-  }
+      : /陰|多雲/.test(weatherText) ? '⛅' : '🌤️';  }
 
   const metrics = document.querySelectorAll('.metric strong');
 
@@ -2495,6 +2543,42 @@ startWeather();
     if(!towns.some(item=>item.index===selectedForecastIndex)) selectedForecastIndex=towns[0]?.index ?? -1;
     townBox.innerHTML=towns.map(({loc,index})=>'<button type="button" class="xuan-forecast-choice xuan-forecast-town-choice'+(index===selectedForecastIndex?' is-active':'')+'" data-forecast-index="'+index+'">'+esc(loc.name)+'</button>').join('') || '<span class="xuan-forecast-picker-hint">此縣市暫無鄉鎮預報資料</span>';
   }
+  const FAV_KEY='xuan-weather-favorite-locations-v1';
+  let favoriteLocations=[];
+  try{favoriteLocations=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');if(!Array.isArray(favoriteLocations))favoriteLocations=[];}catch(_){favoriteLocations=[];}
+  function saveFavorites(){try{localStorage.setItem(FAV_KEY,JSON.stringify(favoriteLocations));}catch(e){console.warn('收藏無法儲存',e);}}
+  function renderFavoriteSelectors(){
+    const county=el('xuan-fav-county'),town=el('xuan-fav-town');if(!county||!town)return;
+    const counties=[...new Set(forecastLocations.map(x=>x.county).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+    const previous=county.value;county.innerHTML='<option value="">選擇縣市</option>'+counties.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+    if(counties.includes(previous))county.value=previous;
+    renderFavoriteTownOptions();
+  }
+  function renderFavoriteTownOptions(){
+    const county=el('xuan-fav-county'),town=el('xuan-fav-town');if(!county||!town)return;
+    const towns=forecastLocations.filter(x=>x.county===county.value);
+    town.innerHTML=towns.length?towns.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join(''):'<option value="">請先選擇縣市</option>';
+  }
+  function renderFavorites(){
+    const grid=el('xuan-fav-grid');if(!grid)return;
+    if(!favoriteLocations.length){grid.innerHTML='<div class="xuan-fav-empty">目前尚未收藏地點。可從上方選擇縣市與鄉鎮，加入常用地點。</div>';return;}
+    grid.innerHTML=favoriteLocations.map((fav,index)=>{
+      const loc=forecastLocations.find(x=>x.county===fav.county&&x.name===fav.name);
+      const next=loc?.slots?.find(slot=>{const t=Date.parse(slot.time);return !Number.isFinite(t)||t>=Date.now()-30*60*1000;});
+      const when=next?.time?new Date(next.time).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'尚無可用預報時段';
+      return '<article class="xuan-fav-card"><button type="button" class="xuan-fav-remove" data-fav-remove="'+index+'" aria-label="移除收藏">×</button><h3>'+esc(fav.county)+'・'+esc(fav.name)+'</h3><div class="xuan-fav-time">'+esc(when)+'</div><div class="xuan-fav-weather"><strong>'+(next?.temperature===null||next?.temperature===undefined?'--':esc(next.temperature))+'°C</strong><span>'+esc(next?.weather||'預報資料尚未提供')+'</span></div><div class="xuan-fav-meta"><span>🌧️ 降雨 '+(next?.rain??'--')+'%</span><span>💧 濕度 '+(next?.humidity??'--')+'%</span><span>💨 風速 '+(next?.wind??'--')+' m/s</span></div></article>';
+    }).join('');
+  }
+  function addFavorite(){
+    const county=el('xuan-fav-county')?.value||'',name=el('xuan-fav-town')?.value||'';if(!county||!name)return;
+    if(favoriteLocations.some(x=>x.county===county&&x.name===name))return;
+    if(favoriteLocations.length>=12){alert('最多可收藏 12 個地點');return;}
+    favoriteLocations.push({county,name});saveFavorites();renderFavorites();
+  }
+  el('xuan-fav-county')?.addEventListener('change',renderFavoriteTownOptions);
+  el('xuan-fav-add')?.addEventListener('click',addFavorite);
+  el('xuan-fav-grid')?.addEventListener('click',event=>{const b=event.target.closest('[data-fav-remove]');if(!b)return;favoriteLocations.splice(Number(b.dataset.favRemove),1);saveFavorites();renderFavorites();});
+
   function renderForecast(){
     const summary=el('xuan-forecast-summary');
     const track=el('xuan-forecast-track');
@@ -2542,6 +2626,7 @@ startWeather();
       selectedForecastIndex=nearby>=0?nearby:forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty);
     }
     renderForecast();
+    renderFavoriteSelectors();renderFavorites();
   }
   async function fetchJson(url){
     const response=await fetch(url+'?v='+Date.now(),{cache:'no-store'});
@@ -2648,6 +2733,47 @@ startWeather();
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawHistory,120);});
   async function start(){try{await loadLiveStations();}catch(e){console.warn('CWA current observation unavailable',e);}}
   window.loadXuanMonitoringModules=start;start();setInterval(start,10*60*1000);
+})();
+</script>
+
+
+<script id="xuan-weather-alerts-script">
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const time=v=>{if(!v)return '--';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});};
+  let alertMap=null,alertLayer=null,lastPayload=null;
+  function initMap(){
+    const node=$('xuan-alert-map');if(!node||!window.L||alertMap)return;
+    alertMap=L.map(node,{scrollWheelZoom:false,zoomControl:true}).setView([23.7,120.9],7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap'}).addTo(alertMap);
+    alertLayer=L.layerGroup().addTo(alertMap);
+    setTimeout(()=>alertMap.invalidateSize(),250);
+  }
+  function render(payload){
+    lastPayload=payload||{};
+    const alerts=Array.isArray(payload?.alerts)?payload.alerts:[];
+    const active=alerts.filter(a=>{if(!a.expires)return true;const t=Date.parse(a.expires);return !Number.isFinite(t)||t>=Date.now();});
+    const counties=[...new Set(active.flatMap(a=>String(a.areaDesc||'').split(/[、,，\s]+/).filter(Boolean)))];
+    $('xuan-alert-count').textContent=active.length+' 件';$('xuan-alert-county-count').textContent=counties.length+' 縣市';$('xuan-alert-updated').textContent=time(payload?.updatedAt);
+    $('xuan-alert-source').textContent='資料來源：中央氣象署 W-C0033-001｜資料同步時間：'+time(payload?.updatedAt)+'｜地圖依縣市代表座標標示';
+    const list=$('xuan-alert-list');
+    if(!active.length){list.innerHTML='<div class="xuan-fav-empty">目前沒有有效的氣象警特報。請留意中央氣象署後續發布資訊。</div>';}
+    else list.innerHTML=active.map(a=>'<article class="xuan-alert-item"><b>'+esc(a.headline||a.event||'氣象警特報')+'</b><small>影響範圍：'+esc(a.areaDesc||'未提供')+'<br>生效時間：'+esc(time(a.onset))+'<br>預計解除：'+esc(time(a.expires))+'</small><span class="xuan-alert-type">'+esc(a.event||'氣象警特報')+'</span></article>').join('');
+    initMap();
+    if(alertMap&&alertLayer){alertLayer.clearLayers();active.forEach(a=>{
+      const points=Array.isArray(a.centers)?a.centers:[];
+      points.forEach(pt=>{if(!Array.isArray(pt)||pt.length<2)return;const lat=Number(pt[0]),lon=Number(pt[1]);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+        L.circleMarker([lat,lon],{radius:10,color:'#b83c38',weight:2,fillColor:'#ed655c',fillOpacity:.82}).bindPopup('<b>'+esc(a.headline||a.event||'氣象警特報')+'</b><br>'+esc(a.areaDesc||'')+'<br>生效：'+esc(time(a.onset))+'<br>解除：'+esc(time(a.expires))).addTo(alertLayer);
+      });
+    });setTimeout(()=>alertMap.invalidateSize(),150);}
+  }
+  async function load(){try{const r=await fetch('./data/weather-alerts.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);render(await r.json());}catch(e){console.warn('氣象警特報載入失敗',e);const n=$('xuan-alert-list');if(n)n.innerHTML='<div class="xuan-fav-empty">警特報資料暫時無法載入，請確認 GitHub Actions 的警特報同步工作流程。</div>';}}
+  load();setInterval(load,10*60*1000);
+  window.addEventListener('resize',()=>{if(alertMap)setTimeout(()=>alertMap.invalidateSize(),150);});
+  // Leaflet 由既有即時觀測地圖非同步載入；若尚未就緒，稍後補建警戒地圖。
+  let tries=0;const wait=setInterval(()=>{tries++;if(window.L){initMap();if(lastPayload)render(lastPayload);clearInterval(wait);}else if(tries>30)clearInterval(wait);},500);
 })();
 </script>
 
