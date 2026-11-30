@@ -2698,7 +2698,8 @@ startWeather();
     if(localTownIndex>=0) selectedForecastIndex=localTownIndex;
     else if(sameTown>=0) selectedForecastIndex=sameTown;
     else selectedForecastIndex=forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty);
-    renderForecast();
+    if(pendingXuanLocation) syncForecastToLocation(pendingXuanLocation);
+    else renderForecast();
     renderFavoriteSelectors();renderFavorites();
   }
   async function fetchJson(url){
@@ -2728,15 +2729,17 @@ startWeather();
     selectedForecastIndex=Number(button.dataset.forecastIndex);
     renderForecast();
   });
-  // GPS 定位完成後，重新依所在地縣市與鄉鎮切換官方預報。
-  window.addEventListener('xuan-location-updated',event=>{
-    if(!forecastLocations.length)return;
-    const normalizeName=value=>String(value||'').replace(/台/g,'臺').replace(/臺/g,'臺').trim();
-    const county=normalizeName(event.detail?.county);
-    const town=normalizeName(event.detail?.town);
+  // 保存最新定位；若 GPS 比預報資料先完成，也會在預報載入後補做同步。
+  let pendingXuanLocation = null;
+  function syncForecastToLocation(detail){
+    if(!detail || !forecastLocations.length)return false;
+    const normalizeName=value=>String(value||'').replace(/台/g,'臺').trim();
+    const county=normalizeName(detail.county);
+    const town=normalizeName(detail.town);
+    if(!county || !town)return false;
     const countyMatch=forecastLocations.find(x=>normalizeName(x.county)===county)
       || forecastLocations.find(x=>normalizeName(x.county).includes(county)||county.includes(normalizeName(x.county)));
-    if(!countyMatch)return;
+    if(!countyMatch)return false;
     selectedForecastCounty=countyMatch.county;
     const townIndex=forecastLocations.findIndex(x=>
       x.county===selectedForecastCounty &&
@@ -2744,6 +2747,11 @@ startWeather();
     );
     selectedForecastIndex=townIndex>=0?townIndex:forecastLocations.findIndex(x=>x.county===selectedForecastCounty);
     renderForecast();
+    return true;
+  }
+  window.addEventListener('xuan-location-updated',event=>{
+    pendingXuanLocation=event.detail || null;
+    syncForecastToLocation(pendingXuanLocation);
   });
   window.loadXuanHomepageExtraData=loadExtraData;
   loadExtraData();
