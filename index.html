@@ -782,6 +782,76 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
 @media(max-width:600px){.xuan-local-extra{gap:9px;margin-top:12px}.xuan-local-info-card{padding:12px;border-radius:15px}.xuan-local-info-head h3{font-size:14px}.xuan-today-stats strong{font-size:17px}.xuan-sun-times strong{font-size:22px}.xuan-today-slot{flex-basis:62px}}
 </style>
 
+
+<style id="xuan-weather-platform-shell">
+:root{color-scheme:dark;--xw-bg:#07111d;--xw-panel:#0d1b2a;--xw-panel2:#12243a;--xw-panel3:#172c43;--xw-line:rgba(151,180,207,.14);--xw-text:#edf5fc;--xw-muted:#8198b0;--xw-cyan:#62d6e8;--xw-blue:#72a6ff}
+html{scroll-padding-top:94px}
+body{background:radial-gradient(ellipse at 82% -10%,rgba(22,67,91,.55),transparent 34%),#07111d!important;color:#edf5fc!important;font-family:Inter,"Noto Sans TC",system-ui,sans-serif}
+header{position:sticky!important;top:0!important;z-index:1200!important;background:rgba(7,17,29,.92)!important;border-bottom:1px solid rgba(151,180,207,.14)!important;box-shadow:0 8px 28px rgba(0,0,0,.18)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+header>.wrap.head{width:100%!important;max-width:none!important;min-height:76px!important;height:auto!important;margin:0!important;padding:12px 28px!important;box-sizing:border-box;gap:18px}
+header .brand{gap:12px;min-width:0}
+header .brand .logo{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:linear-gradient(145deg,#1d4ed8,#38bdf8);box-shadow:0 8px 22px #2563eb35;font-size:23px}
+header .brand strong{color:#edf5fc!important;font-size:16px;letter-spacing:.02em}
+header .brand small{color:#8198b0!important;font-size:9px;letter-spacing:.16em}
+header .head-btn{margin-left:auto;border:1px solid #29415b!important;background:#12243a!important;color:#c7d8e9!important;border-radius:12px!important}
+.xw-sidebar{position:fixed;z-index:1100;left:0;top:76px;bottom:0;width:244px;padding:24px 15px 18px;background:rgba(9,23,38,.98);border-right:1px solid var(--xw-line);display:flex;flex-direction:column;box-sizing:border-box}
+.xw-sidebar-label{padding:0 13px 16px;color:#5e88a9;font-size:9px;font-weight:900;letter-spacing:.2em}
+.xw-side-nav{display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.xw-side-nav button{display:flex!important;align-items:center;gap:12px;width:100%;min-height:43px;padding:10px 13px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:#91a7bd!important;text-align:left;font-size:12px;font-weight:750}
+.xw-side-nav button span{width:19px;text-align:center;font-size:16px}
+.xw-side-nav button:hover,.xw-side-nav button.active{background:#142d46!important;border-color:#244664!important;color:#c8e8ff!important}
+.xw-nav-caption{padding:18px 13px 6px;color:#58718a;font-size:9px;font-weight:900;letter-spacing:.14em}
+.xw-sidebar-foot{display:flex;align-items:center;gap:9px;margin-top:auto;padding:16px 12px 4px;border-top:1px solid var(--xw-line);color:#6f879f;font-size:10px}
+.xw-sidebar-foot i{width:7px;height:7px;border-radius:50%;background:#52d6a0;box-shadow:0 0 0 4px #52d6a01c}
+main.wrap{width:auto!important;max-width:none!important;margin:0 0 0 244px!important;padding:28px 30px 56px!important;box-sizing:border-box}
+.page-title{min-height:164px;margin:0 0 24px!important;padding:28px 30px!important;border:1px solid #25445f;border-radius:20px!important;background:radial-gradient(circle at 84% 18%,#1d5a7355,transparent 27%),linear-gradient(115deg,#10243a,#123d5b 58%,#12536a)!important;box-shadow:0 18px 44px #0003!important}
+.page-title h1{font-size:clamp(27px,3vw,38px)!important;color:#f1f8ff!important}
+.page-title p{color:#b7cde0!important}
+.page-title .eyebrow{color:#73d9e8!important}
+.panel,.xuan-feature-panel,.xuan-center-panel,.xuan-alert-panel,.xuan-favorite-panel,#station-live-list{background:#0d1b2a!important;border:1px solid #243b53!important;border-radius:17px!important;box-shadow:0 12px 34px #0002!important;color:#e7f0fb!important}
+.panel{padding:20px!important}
+.panel-head h2,.xuan-feature-heading h2,.xuan-center-head h2,.xuan-section-heading h2{color:#edf5fc!important}
+.top-grid{gap:16px!important}
+.top-grid>section:first-child{background:linear-gradient(155deg,#13283e,#0d1b2a)!important;border:1px solid #29415b!important;color:#edf5fc!important}
+.top-grid>section:first-child .xuan-location-title b,.top-grid>section:first-child .temperature,.top-grid>section:first-child .condition,.top-grid>section:first-child .metric strong{color:#edf5fc!important}
+.top-grid>section:first-child .xuan-location-title #location-label,.top-grid>section:first-child .feels{color:#9ab0c6!important}
+.top-grid>section:first-child .metric,.xuan-air-stat,.xuan-forecast-summary-card,.xuan-data-tile,.xuan-data-row,.xuan-air-item,.xuan-forecast-card,.xuan-module,.xuan-entry,.xuan-alert-item,.xuan-fav-card,.xuan-local-info-card,.xuan-today-stats>div,.xuan-sun-times>div,.xuan-today-slot,.xuan-hourly-item,.xuan-monitor-wind-grid>div{background:#14283e!important;border-color:#2a435c!important;color:#e4eef9!important}
+.top-grid>section:first-child .metric label,.xuan-air-stat small,.xuan-forecast-summary-card small,.xuan-data-tile small,.xuan-data-row small,.xuan-air-item-name small,.xuan-forecast-weather,.xuan-local-info-head h3,.xuan-local-source,.xuan-today-stats small,.xuan-sun-times small,.xuan-hourly-item .wx-desc,.xuan-hourly-item .wx-meta{color:#91a8c0!important}
+.top-grid>section:first-child .metric strong,.xuan-air-stat strong,.xuan-forecast-summary-card strong,.xuan-data-tile strong,.xuan-data-row strong,.xuan-air-item-name b,.xuan-forecast-temp,.xuan-entry b,.xuan-module h3,.xuan-fav-card h3,.xuan-fav-weather strong,.xuan-today-stats strong,.xuan-sun-times strong,.xuan-hourly-item strong{color:#edf5fc!important}
+.xuan-entry small,.xuan-module .hint,.xuan-center-head p,.xuan-feature-heading p,.xuan-source-note,.xuan-air-meta,.xuan-forecast-source{color:#8198b0!important}
+.xuan-entry-icon,.xuan-data-empty,.xuan-air-empty,.xuan-forecast-empty,.xuan-fav-empty,.xuan-local-empty,.empty{background:#172d45!important;border-color:#35506b!important;color:#a9bfd4!important}
+.xuan-air-tools select,.xuan-air-tools input,.xuan-forecast-select,.xuan-module-tools select,.xuan-module-tools button,.xuan-fav-field select{background:#14283e!important;border-color:#34506a!important;color:#e4eef9!important}
+.xuan-forecast-choice{background:#14283e!important;border-color:#34506a!important;color:#c9d8e8!important}
+.xuan-forecast-choice.is-active{background:#2869a7!important;border-color:#3989d1!important;color:#fff!important}
+.tag,.xuan-local-date,.xuan-risk-chip{background:#17334e!important;border-color:#315675!important;color:#a9d9f6!important}
+.xuan-live-pill{background:#12352f!important;border-color:#235d4d!important;color:#7ce0b5!important}
+.xuan-highlight-card{background:linear-gradient(145deg,#14283e,#102236)!important;border-color:#29435d!important;box-shadow:0 10px 26px #0002!important}
+.xuan-highlight-card small,.xuan-highlight-card>span:last-child{color:#8fa7bf!important}
+.xuan-highlight-card strong{color:#edf5fc!important}
+.xuan-section-heading h2,.xuan-center-head h2,.xuan-feature-heading h2{color:#edf5fc!important}
+.xuan-feature-section,.xuan-center,.xuan-alert-section,.xuan-favorite-section{scroll-margin-top:100px}
+.xuan-map-area,#xuan-map,#xuan-alert-map{border-color:#29435d!important}
+.foot{color:#7289a2!important;border-color:#24394f!important}
+.xw-mobile-nav{display:none}
+@media(max-width:900px){.xw-sidebar{width:210px}main.wrap{margin-left:210px!important;padding:22px 20px 45px!important}.xw-side-nav button{font-size:11px}}
+@media(max-width:680px){
+ header>.wrap.head{min-height:68px!important;padding:10px 14px!important}
+ header .brand .logo{width:39px;height:39px;flex-basis:39px}
+ header .brand strong{font-size:13px}
+ header .brand small{font-size:7px;letter-spacing:.1em}
+ header .head-btn{padding:8px 9px!important;font-size:10px!important}
+ .xw-sidebar{display:none}
+ main.wrap{margin:0!important;width:100%!important;padding:16px 13px 100px!important}
+ .page-title{padding:21px 18px!important;min-height:0}
+ .panel{padding:14px!important}
+ .xw-mobile-nav{position:fixed;z-index:1500;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));display:flex!important;align-items:stretch;justify-content:space-around;gap:2px;padding:7px 5px;border:1px solid #2b4560;border-radius:17px;background:rgba(10,25,41,.96);box-shadow:0 12px 35px #0007;backdrop-filter:blur(18px)}
+ .xw-mobile-nav button{flex:1 1 0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:5px 2px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#8299b1!important;font-size:17px}
+ .xw-mobile-nav button small{font-size:9px;font-weight:750}
+ .xw-mobile-nav button.active{background:#173652!important;color:#bde8ff!important}
+ .xuan-feature-section,.xuan-center,.xuan-alert-section,.xuan-favorite-section{scroll-margin-top:82px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 
 <body>
@@ -805,11 +875,7 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
 
     </div>
 
-    <nav class="nav" aria-label="主要功能導覽">
-      <button class="active" data-target="overview">首頁</button>
-      <button data-target="live-weather">即時觀測</button>
-      <button data-target="risk-center">風險分析</button>
-    </nav>
+
 
     <button class="head-btn" id="theme">
       ☼　切換主題
@@ -818,6 +884,29 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
   </div>
 
 </header>
+
+<aside class="xw-sidebar" aria-label="氣象功能導覽">
+  <div class="xw-sidebar-label">WEATHER PLATFORM</div>
+  <nav class="nav xw-side-nav" aria-label="主要功能導覽">
+    <button class="active" data-target="overview"><span>⌂</span> 氣象總覽</button>
+    <div class="xw-nav-caption">即時監測</div>
+    <button data-target="live-weather"><span>🌦</span> 即時天氣</button>
+    <button data-target="weather-map"><span>🗺</span> 全台觀測地圖</button>
+    <button data-target="nationwide-air-quality"><span>◉</span> 空氣品質</button>
+    <div class="xw-nav-caption">氣象資訊中心</div>
+    <button data-target="xuan-weather-favorites"><span>⌖</span> 多地點收藏</button>
+    <button data-target="xuan-weather-alerts"><span>⚠</span> 災害警戒</button>
+    <button data-target="feature-center"><span>▦</span> 功能中心</button>
+  </nav>
+  <div class="xw-sidebar-foot"><i></i> 台灣氣象監測平台</div>
+</aside>
+<nav class="xw-mobile-nav nav" aria-label="手機主要功能導覽">
+  <button class="active" data-target="overview"><span>⌂</span><small>總覽</small></button>
+  <button data-target="live-weather"><span>🌦</span><small>即時</small></button>
+  <button data-target="weather-map"><span>🗺</span><small>地圖</small></button>
+  <button data-target="nationwide-air-quality"><span>◉</span><small>空品</small></button>
+  <button data-target="xuan-weather-alerts"><span>⚠</span><small>警戒</small></button>
+</nav>
 
 
 <!-- =====================================
