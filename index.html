@@ -2728,6 +2728,23 @@ startWeather();
     selectedForecastIndex=Number(button.dataset.forecastIndex);
     renderForecast();
   });
+  // GPS 定位完成後，重新依所在地縣市與鄉鎮切換官方預報。
+  window.addEventListener('xuan-location-updated',event=>{
+    if(!forecastLocations.length)return;
+    const normalizeName=value=>String(value||'').replace(/台/g,'臺').replace(/臺/g,'臺').trim();
+    const county=normalizeName(event.detail?.county);
+    const town=normalizeName(event.detail?.town);
+    const countyMatch=forecastLocations.find(x=>normalizeName(x.county)===county)
+      || forecastLocations.find(x=>normalizeName(x.county).includes(county)||county.includes(normalizeName(x.county)));
+    if(!countyMatch)return;
+    selectedForecastCounty=countyMatch.county;
+    const townIndex=forecastLocations.findIndex(x=>
+      x.county===selectedForecastCounty &&
+      (normalizeName(x.name)===town || normalizeName(x.name).includes(town) || town.includes(normalizeName(x.name)))
+    );
+    selectedForecastIndex=townIndex>=0?townIndex:forecastLocations.findIndex(x=>x.county===selectedForecastCounty);
+    renderForecast();
+  });
   window.loadXuanHomepageExtraData=loadExtraData;
   loadExtraData();
   setInterval(loadExtraData,30*60*1000);
