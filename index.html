@@ -726,6 +726,38 @@ body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#17
 @media(max-width:600px){#xuan-alert-map{height:290px;min-height:250px}.xuan-alert-panel,.xuan-favorite-panel{padding:12px}.xuan-alert-list{grid-template-columns:1fr}.xuan-fav-grid{grid-auto-flow:column;grid-auto-columns:minmax(230px,82%);grid-template-columns:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:7px}.xuan-fav-card,.xuan-fav-empty{scroll-snap-align:start}.xuan-fav-controls{grid-template-columns:1fr 1fr}.xuan-fav-add{grid-column:1/-1}.xuan-alert-stat{padding:9px}.xuan-alert-stat strong{font-size:19px}}
 </style>
 
+<style id="xuan-local-weather-cards">
+.xuan-local-extra{display:grid;grid-template-columns:1fr;gap:11px;margin-top:14px}
+.xuan-local-info-card{min-width:0;padding:14px;border:1px solid #e0e9f4;border-radius:17px;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:0 7px 18px rgba(20,45,75,.045)}
+.xuan-local-info-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.xuan-local-info-head h3{margin:3px 0 0;color:#1b3556;font-size:15px;font-weight:900}
+.xuan-local-kicker{color:#7b9bbd;font-size:8px;font-weight:900;letter-spacing:.16em}
+.xuan-local-date{padding:4px 8px;border-radius:99px;background:#edf5ff;color:#4776a4;font-size:9px;font-weight:800;white-space:nowrap}
+.xuan-today-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.xuan-today-stats>div,.xuan-sun-times>div{min-width:0;padding:9px;border:1px solid #e6edf6;border-radius:12px;background:#f8fbff}
+.xuan-today-stats small,.xuan-sun-times small{display:block;color:#8291a5;font-size:9px;font-weight:750}
+.xuan-today-stats strong{display:block;margin-top:4px;color:#24486d;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.xuan-today-track{display:flex;gap:7px;overflow-x:auto;padding:9px 1px 3px;scrollbar-width:thin}
+.xuan-today-slot{flex:0 0 68px;padding:8px 6px;border:1px solid #e5edf7;border-radius:11px;background:#fff;text-align:center}
+.xuan-today-slot time{display:block;color:#8291a5;font-size:9px;font-weight:800}
+.xuan-today-slot span{display:block;margin:5px 0;font-size:18px}
+.xuan-today-slot b{display:block;color:#24486d;font-size:14px}
+.xuan-today-slot small{display:block;margin-top:4px;color:#8291a5;font-size:9px}
+.xuan-local-empty{width:100%;padding:13px 8px;border:1px dashed #cfdae8;border-radius:11px;color:#8291a5;text-align:center;font-size:10px;line-height:1.6}
+.xuan-local-source{margin:8px 0 0;color:#8291a5;font-size:9px;line-height:1.6}
+.xuan-sun-arc{height:42px;margin:1px 4px 7px;border-bottom:2px solid #f2c66d;border-radius:0 0 50% 50%;position:relative;background:linear-gradient(180deg,rgba(255,218,139,.04),rgba(255,218,139,.2))}
+.xuan-sun-arc span{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);font-size:25px;filter:drop-shadow(0 2px 4px #eab85a55)}
+.xuan-sun-times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xuan-sun-times strong{display:block;margin-top:4px;color:#24486d;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.xuan-daylight{margin-top:9px;padding:9px 10px;border-radius:11px;background:#fff7e7;color:#916c2b;font-size:10px;font-weight:800;text-align:center}
+body:not(.light) .xuan-local-info-card{background:linear-gradient(145deg,#152a43,#102238);border-color:#304963}
+body:not(.light) .xuan-local-info-head h3,body:not(.light) .xuan-today-stats strong,body:not(.light) .xuan-sun-times strong,body:not(.light) .xuan-today-slot b{color:#e7f0fb}
+body:not(.light) .xuan-today-stats>div,body:not(.light) .xuan-sun-times>div,body:not(.light) .xuan-today-slot{background:#1b314b;border-color:#304963}
+body:not(.light) .xuan-daylight{background:#3b3425;color:#f5d99a}
+body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
+@media(max-width:600px){.xuan-local-extra{gap:9px;margin-top:12px}.xuan-local-info-card{padding:12px;border-radius:15px}.xuan-local-info-head h3{font-size:14px}.xuan-today-stats strong{font-size:17px}.xuan-sun-times strong{font-size:22px}.xuan-today-slot{flex-basis:62px}}
+</style>
+
 </head>
 
 <body>
@@ -885,6 +917,30 @@ body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#17
           <strong>--<em>mm</em></strong>
         </div>
 
+      </div>
+
+      <!-- 所在地延伸資訊：今日天氣變化與日出日落 -->
+      <div class="xuan-local-extra" aria-label="所在地今日天氣資訊">
+        <section class="xuan-local-info-card" aria-label="今日天氣變化">
+          <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">TODAY WEATHER</span><h3>🌡️ 今日天氣變化</h3></div><span class="xuan-local-date" id="xuan-local-date">今日</span></div>
+          <div class="xuan-today-stats">
+            <div><small>今日最高</small><strong id="xuan-today-high">--°C</strong></div>
+            <div><small>今日最低</small><strong id="xuan-today-low">--°C</strong></div>
+            <div><small>最高降雨機率</small><strong id="xuan-today-rain">--%</strong></div>
+          </div>
+          <div class="xuan-today-track" id="xuan-today-track"><div class="xuan-local-empty">定位後載入所在地今日預報</div></div>
+          <p class="xuan-local-source" id="xuan-today-source">資料來源：中央氣象署官方鄉鎮預報｜等待所在地預報資料</p>
+        </section>
+        <section class="xuan-local-info-card" aria-label="日出日落資訊">
+          <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">SUNRISE & SUNSET</span><h3>🌅 日出日落資訊</h3></div><span class="xuan-local-date" id="xuan-sun-date">今日</span></div>
+          <div class="xuan-sun-arc" aria-hidden="true"><span>🌄</span></div>
+          <div class="xuan-sun-times">
+            <div><small>🌅 日出</small><strong id="xuan-sunrise">--:--</strong></div>
+            <div><small>🌇 日落</small><strong id="xuan-sunset">--:--</strong></div>
+          </div>
+          <div class="xuan-daylight" id="xuan-daylight">請按「重新定位」取得所在地日照資訊</div>
+          <p class="xuan-local-source" id="xuan-sun-source">日出日落：Open-Meteo 天文日照資料｜需取得定位座標</p>
+        </section>
       </div>
 
     </section>
@@ -2023,6 +2079,11 @@ function updateLocal(station) {
     status.dataset.state = 'success';
   }
 
+  // 將所在地座標同步給日照資訊；優先採 GPS，否則使用最近測站座標。
+  window.dispatchEvent(new CustomEvent('xuan-location-updated',{detail:{
+    lat:gpsPosition?.lat ?? station.lat, lon:gpsPosition?.lon ?? station.lon,
+    county:station.county, town:station.town, station:station.name
+  }}));
   drawMarkers();
 }
 /* iPhone GPS */
@@ -2589,6 +2650,7 @@ startWeather();
     if(!summary||!track) return;
     renderForecastPicker();
     const selected=forecastLocations[selectedForecastIndex];
+    window.renderXuanTodayForecast?.(selected || null);
     if(!selected){track.innerHTML='<div class="xuan-forecast-empty">目前沒有可顯示的鄉鎮預報資料</div>';return;}
     const now=Date.now();
     const future=selected.slots.filter(s=>{
@@ -2781,5 +2843,48 @@ startWeather();
 })();
 </script>
 
+<script id="xuan-local-weather-extra-script">
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const taipeiDate = value => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(value);
+  const clock = value => {const d=new Date(value);return Number.isNaN(d.getTime())?'--:--':d.toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false});};
+  const localToday = () => taipeiDate(new Date());
+  function renderToday(location){
+    const dateNode=$('xuan-local-date'); if(dateNode) dateNode.textContent=new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',weekday:'short'});
+    const slots=(location?.slots||[]).filter(slot=>slot.time && taipeiDate(new Date(slot.time))===localToday()).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
+    const temps=slots.map(x=>Number(x.temperature)).filter(Number.isFinite), rains=slots.map(x=>Number(x.rain)).filter(Number.isFinite);
+    $('xuan-today-high').textContent=temps.length?Math.max(...temps).toFixed(1)+'°C':'--°C';
+    $('xuan-today-low').textContent=temps.length?Math.min(...temps).toFixed(1)+'°C':'--°C';
+    $('xuan-today-rain').textContent=rains.length?Math.max(...rains)+'%':'--%';
+    const track=$('xuan-today-track');
+    if(!slots.length){track.innerHTML='<div class="xuan-local-empty">目前沒有所在地今日預報時段；請稍後重新整理官方預報資料</div>';$('xuan-today-source').textContent='資料來源：中央氣象署官方鄉鎮預報｜今日預報資料尚未提供';return;}
+    const now=Date.now(),upcoming=slots.filter(x=>Date.parse(x.time)>=now-3600000),shown=(upcoming.length?upcoming:slots).slice(0,6);
+    track.innerHTML=shown.map(x=>{const icon=/雷|雨/.test(x.weather||'')?'🌧️':/陰|雲/.test(x.weather||'')?'☁️':'🌤️';return '<div class="xuan-today-slot"><time>'+esc(clock(x.time))+'</time><span>'+icon+'</span><b>'+(x.temperature===null||x.temperature===undefined?'--':esc(x.temperature)+'°')+'</b><small>降雨 '+(x.rain===null||x.rain===undefined?'--':esc(x.rain)+'%')+'</small></div>';}).join('');
+    $('xuan-today-source').textContent='資料來源：中央氣象署官方鄉鎮預報｜'+(location.county?location.county+'・':'')+location.name+'｜今日時段依官方發布資料呈現';
+  }
+  window.renderXuanTodayForecast=renderToday;
+  let solarAbort=null;
+  async function loadSun(data){
+    if(!Number.isFinite(Number(data?.lat))||!Number.isFinite(Number(data?.lon)))return;
+    if(solarAbort)solarAbort.abort();solarAbort=new AbortController();
+    $('xuan-sunrise').textContent='載入中';$('xuan-sunset').textContent='載入中';$('xuan-daylight').textContent='正在取得所在地日照時間…';
+    try{
+      const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(data.lat)+'&longitude='+encodeURIComponent(data.lon)+'&daily=sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=1';
+      const response=await fetch(url,{signal:solarAbort.signal,cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+      const payload=await response.json(),sunrise=payload.daily?.sunrise?.[0],sunset=payload.daily?.sunset?.[0];if(!sunrise||!sunset)throw new Error('日照資料未提供');
+      $('xuan-sunrise').textContent=clock(sunrise);$('xuan-sunset').textContent=clock(sunset);
+      const duration=Math.max(0,Math.round((Date.parse(sunset)-Date.parse(sunrise))/60000));
+      $('xuan-daylight').textContent='今日可用日照約 '+Math.floor(duration/60)+' 小時 '+duration%60+' 分鐘';
+      $('xuan-sun-date').textContent=new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',weekday:'short'});
+      $('xuan-sun-source').textContent='資料來源：Open-Meteo 天文日照資料｜座標：'+Number(data.lat).toFixed(3)+', '+Number(data.lon).toFixed(3)+'｜台灣時間';
+    }catch(error){if(error.name==='AbortError')return;$('xuan-sunrise').textContent='--:--';$('xuan-sunset').textContent='--:--';$('xuan-daylight').textContent='日照資料暫時無法取得，請稍後重試';$('xuan-sun-source').textContent='日出日落資料暫時無法載入｜請確認網路連線';console.warn('日出日落資料載入失敗',error);}
+  }
+  window.addEventListener('xuan-location-updated',event=>loadSun(event.detail));
+  const d=$('xuan-local-date');if(d)d.textContent=new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',weekday:'short'});
+  $('xuan-sun-date').textContent=d?.textContent||'今日';
+})();
+</script>
 </body>
 </html>
