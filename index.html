@@ -997,8 +997,7 @@ body:not(.light) .xuan-risk-chip{background:#1b3553;color:#b8d9fb}
   <!-- 第二階段：水文、雷電、能見度、紫外線 -->
   <section class="xuan-center" id="environment-center" aria-label="環境與水文監測中心">
     <div class="xuan-center-head"><div><span class="xuan-kicker">HYDROLOGY & ATMOSPHERIC ENVIRONMENT</span><h2>💧 環境與水文監測中心</h2><p>整合水利署及中央氣象署公開觀測資料</p></div></div>
-    <div class="xuan-panel-grid">
-      <article class="xuan-module xuan-module-wide" id="hydrology-monitor"><h3>💧 全台水文監測</h3><p class="hint">水庫水位、有效蓄水量、蓄水百分比及河川水位；資料更新頻率依各管理單位發布時間而異</p>
+    <div class="xuan-panel-grid">      <article class="xuan-module xuan-module-wide" id="hydrology-monitor"><h3>💧 全台水文監測</h3><p class="hint">水庫水位、有效蓄水量、蓄水百分比及河川水位；資料更新頻率依各管理單位發布時間而異</p>
         <div class="xuan-data-grid" id="xuan-hydro-summary"><div class="xuan-data-tile"><small>水庫資料</small><strong>--</strong></div><div class="xuan-data-tile"><small>河川水位站</small><strong>--</strong></div><div class="xuan-data-tile"><small>最新觀測</small><strong>--</strong></div></div>
         <div class="xuan-module-tools"><select id="xuan-hydro-type"><option value="reservoir">水庫水情</option><option value="river">河川水位</option></select><input id="xuan-hydro-search" type="search" placeholder="搜尋水庫／水位站" aria-label="搜尋水文測站"></div>
         <div class="xuan-data-list" id="xuan-hydro-list"><div class="xuan-data-empty">等待水利署公開水文資料同步</div></div>
@@ -1997,8 +1996,7 @@ function updateLocal(station) {
       `${station.name}｜${station.weather}`;
   }
 
-  if ($('.feels')) {
-    $('.feels').textContent =
+  if ($('.feels')) {    $('.feels').textContent =
       `最近測站觀測｜${formatTime(station.time)}`;
   }
 
