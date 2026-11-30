@@ -1,6 +1,11 @@
 name: Weather Forecast AQI UV Data
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch_weather_products.py"
+      - ".github/workflows/weather-products.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
