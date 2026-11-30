@@ -2310,7 +2310,7 @@ startWeather();
         aqi,
         pollutant:String(airValue(row,'pollutant','Pollutant')).trim(),
         status:String(airValue(row,'status','Status')).trim(),
-        pm25:numeric(airValue(row,'pm2.5','PM2.5','PM2_5')),
+        pm25:numeric(airValue(row,'pm25','pm2_5','pm2.5','PM2.5','PM2_5')),
         pm10:numeric(airValue(row,'pm10','PM10')),
         time:String(airValue(row,'publishtime','PublishTime','ImportDate')).trim()
       };
