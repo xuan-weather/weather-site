@@ -2345,15 +2345,22 @@ startWeather();
   function getElement(elements,aliases){
     return elements.find(e=>aliases.some(a=>elementName(e).includes(a.toLowerCase().replace(/\s/g,''))));
   }
-  function getElementValue(element,index){
-    const slot=(element?.time || element?.Time || [])[index];
-    const value=slot?.elementValue ?? slot?.ElementValue ?? slot?.parameter ?? slot?.Parameter ?? '';
-    if(Array.isArray(value)){
-      const first=value[0]||{};
-      return first.value ?? first.Value ?? first.parameterValue ?? first.ParameterValue ?? first.parameterName ?? first.ParameterName ?? '';
+  function getElementValue(element,index,targetTime){
+    const slots=element?.time || element?.Time || [];
+    let slot=slots[index];
+    if(targetTime){
+      const exact=slots.find(item=>(item?.startTime || item?.StartTime || item?.dataTime || item?.DataTime || item?.endTime || item?.EndTime)===targetTime);
+      if(exact) slot=exact;
     }
-    if(value && typeof value==='object') return value.value ?? value.Value ?? value.parameterValue ?? value.ParameterValue ?? value.parameterName ?? value.ParameterName ?? '';
-    return value;
+    const value=slot?.elementValue ?? slot?.ElementValue ?? slot?.parameter ?? slot?.Parameter ?? '';
+    const first=Array.isArray(value)?(value[0]||{}):value;
+    if(first && typeof first==='object'){
+      const direct=first.value ?? first.Value ?? first.parameterValue ?? first.ParameterValue ?? first.parameterName ?? first.ParameterName;
+      if(direct!==undefined && direct!==null) return direct;
+      const keys=Object.keys(first).filter(key=>!['measures','Measures'].includes(key));
+      return keys.length?first[keys[0]]:'';
+    }
+    return first;
   }
   function slotTime(element,index){
     const slot=(element?.time || element?.Time || [])[index]||{};
@@ -2390,18 +2397,18 @@ startWeather();
     const times=base.time || base.Time || [];
     const slots=times.map((t,i)=>{
       const when=slotTime(base,i);
-      const wx=String(getElementValue(weather,i)||'');
-      const temperature=numeric(getElementValue(temp,i));
-      const pop=numeric(getElementValue(rain,i));
+      const wx=String(getElementValue(weather,i,when)||'');
+      const temperature=numeric(getElementValue(temp,i,when));
+      const pop=numeric(getElementValue(rain,i,when));
       return {
         time:when,
         weather:wx,
         temperature,
-        apparent:numeric(getElementValue(apparent,i)),
+        apparent:numeric(getElementValue(apparent,i,when)),
         rain:pop,
-        humidity:numeric(getElementValue(humidity,i)),
-        wind:numeric(getElementValue(wind,i)),
-        direction:String(getElementValue(direction,i)||'')
+        humidity:numeric(getElementValue(humidity,i,when)),
+        wind:numeric(getElementValue(wind,i,when)),
+        direction:String(getElementValue(direction,i,when)||'')
       };
     }).filter(s=>s.time);
     return {name,slots};
