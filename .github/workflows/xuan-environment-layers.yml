@@ -131,11 +131,14 @@ jobs:
             print("AQI proxy fetch failed; keep last known data:",repr(error))
           PY
 
+      - name: Fetch supplemental hydrology and lightning observations
+        run: python scripts/fetch_xuan_environment.py
+
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/air-quality.json data/weather-alerts.json
+          git add data/air-quality.json data/weather-alerts.json data/hydrology-monitoring.json data/lightning-observations.json
           if git diff --cached --quiet; then
             echo "No environmental data changes."
           else
