@@ -45,11 +45,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp data/weather-products.json "$RUNNER_TEMP/weather-products.json"
+          cp data/cwa-forecast-24h.json "$RUNNER_TEMP/cwa-forecast-24h.json"
+          cp data/air-quality.json "$RUNNER_TEMP/air-quality.json"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
             cp "$RUNNER_TEMP/weather-products.json" data/weather-products.json
-            git add data/weather-products.json
+            cp "$RUNNER_TEMP/cwa-forecast-24h.json" data/cwa-forecast-24h.json
+            cp "$RUNNER_TEMP/air-quality.json" data/air-quality.json
+            git add data/weather-products.json data/cwa-forecast-24h.json data/air-quality.json
             if git diff --cached --quiet; then
               echo "天氣預報與環境資料沒有變更，不需要提交。"
               exit 0
