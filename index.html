@@ -2682,15 +2682,22 @@ startWeather();
       .sort((a,b)=>a.county.localeCompare(b.county,'zh-Hant') || a.name.localeCompare(b.name,'zh-Hant'));
     forecastUpdatedAt=raw.updatedAt || raw.records?.datasetDescription || '';
     const counties=[...new Set(forecastLocations.map(loc=>loc.county))];
-    selectedForecastCounty=counties.includes(previousCounty)?previousCounty:(counties[0]||'');
+    const locationLabel=el('location-label')?.textContent || '';
+    const locationParts=locationLabel.split('・').map(v=>v.trim());
+    const localCounty=locationParts[0] || '';
+    const localTown=locationParts[1] || '';
+    const matchedCounty=counties.find(c=>c===localCounty)
+      || counties.find(c=>c.includes(localCounty)||localCounty.includes(c));
+    selectedForecastCounty=matchedCounty
+      || (counties.includes(previousCounty)?previousCounty:(counties[0]||''));
     const sameTown=forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty && loc.name===previousTown);
-    if(sameTown>=0) selectedForecastIndex=sameTown;
-    else {
-      const locationLabel=el('location-label')?.textContent || '';
-      const town=locationLabel.split('・')[1] || '';
-      const nearby=forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty && loc.name.includes(town));
-      selectedForecastIndex=nearby>=0?nearby:forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty);
-    }
+    const localTownIndex=forecastLocations.findIndex(loc=>
+      loc.county===selectedForecastCounty &&
+      (loc.name===localTown || loc.name.includes(localTown) || localTown.includes(loc.name))
+    );
+    if(localTownIndex>=0) selectedForecastIndex=localTownIndex;
+    else if(sameTown>=0) selectedForecastIndex=sameTown;
+    else selectedForecastIndex=forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty);
     renderForecast();
     renderFavoriteSelectors();renderFavorites();
   }
