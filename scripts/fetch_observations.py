@@ -1,4 +1,5 @@
 import copy
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import sys
@@ -233,16 +234,35 @@ def main():
     fetched_payloads = {}
     dataset_results = {}
 
-    for dataset_id in DATASETS:
-        print(f"開始取得 {dataset_id}")
-        payload, stations = fetch_dataset(dataset_id)
-        if payload is not None:
-            fetched_payloads[dataset_id] = payload
-        dataset_results[dataset_id] = stations
-        status = "最新 API 資料" if payload is not None else "快取／可用資料"
-        print(
-            f"{dataset_id} {status}：{len(stations)} 站；"
-            f"最新觀測時間：{latest_obs_time(stations)}"
+    print("開始平行取得三個 CWA 觀測資料集（各來源獨立重試與快取備援）", flush=True)
+    with ThreadPoolExecutor(max_workers=len(DATASETS)) as executor:
+        futures = {executor.submit(fetch_dataset, dataset_id): dataset_id
+                   for dataset_id in DATASETS}
+        for future in as_completed(futures):
+            dataset_id = futures[future]
+            try:
+                payload, stations = future.result()
+            except Exception as error:
+                print(f"警告：{dataset_id} 抓取程序異常，將檢查快取：{error}", flush=True)
+                payload, stations = None, []
+            if payload is not None:
+                fetched_payloads[dataset_id] = payload
+            dataset_results[dataset_id] = stations
+            status = "最新 API 資料" if payload is not None else "快取／可用資料"
+            print(
+                f"{dataset_id} {status}：{len(stations)} 站；"
+                f"最新觀測時間：{latest_obs_time(stations)}",
+                flush=True,
+            )
+
+    # 每個來源都必須有最新 API 或有效快取；缺少任一來源就不發布
+    # 部分合併結果，以免資料欄位看似成功更新、實際卻不完整。
+    missing_datasets = [dataset_id for dataset_id in DATASETS
+                        if not dataset_results.get(dataset_id)]
+    if missing_datasets:
+        raise ValueError(
+            "以下資料集沒有最新資料也沒有有效快取，保留上一版整合檔："
+            + ", ".join(missing_datasets)
         )
 
     merged_stations, source_counts = merge_datasets(dataset_results)
@@ -278,11 +298,16 @@ def main():
         )
 
     # 2) 同時更新 app.js 使用的整合格式，避免它繼續讀取舊檔。
+    source_observation_times = {
+        dataset_id: latest_obs_time(dataset_results[dataset_id])
+        for dataset_id in DATASETS
+    }
     merged_output = {
         "success": True,
         "source": "中央氣象署",
         "datasets": list(DATASETS),
         "sourceCounts": source_counts,
+        "sourceObservationTimes": source_observation_times,
         "stationCount": len(merged_stations),
         "stations": merged_stations,
     }
@@ -291,7 +316,7 @@ def main():
     # 避免每 5 分鐘只因時間戳不同就產生一筆無意義 Git commit。
     comparable_keys = (
         "success", "source", "datasets", "sourceCounts",
-        "stationCount", "stations",
+        "stationCount", "sourceObservationTimes", "stations",
     )
     unchanged = (
         isinstance(previous, dict)
@@ -310,6 +335,7 @@ def main():
     print("中央氣象署資料更新完成")
     print(f"整合測站：{len(merged_stations)}")
     print(f"各來源筆數：{source_counts}")
+    print(f"各來源官方觀測時間：{source_observation_times}")
     print(f"整合檔最新觀測時間：{latest_obs_time(merged_stations)}")
     print(f"抓取完成時間（UTC）：{merged_output['updatedAt']}")
     print(f"已更新：{merged_path}")
