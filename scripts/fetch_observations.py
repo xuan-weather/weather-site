@@ -47,8 +47,8 @@ def fetch_dataset(dataset_id):
 
     # CWA API 偶爾會出現讀取逾時或短暫服務異常。
     # 每個資料集最多嘗試 4 次，避免單次網路抖動中斷整批更新。
-    max_attempts = 4
-    timeout_seconds = 90
+    max_attempts = 3
+    timeout_seconds = 25
     for attempt in range(1, max_attempts + 1):
         try:
             print(
@@ -95,7 +95,7 @@ def fetch_dataset(dataset_id):
                 flush=True,
             )
 
-        delay = 8 * (2 ** (attempt - 1))
+        delay = 5 * (2 ** (attempt - 1))
         print(f"{dataset_id} 等待 {delay} 秒後重試", flush=True)
         time.sleep(delay)
 
@@ -249,6 +249,22 @@ def main():
     if not merged_stations:
         raise ValueError("整合後沒有有效測站")
 
+    # Protect the published merged file if one or more sources are unavailable
+    # and the merged station count unexpectedly collapses.
+    merged_path = Path("data/cwa-observations.json")
+    previous = None
+    if merged_path.exists():
+        try:
+            previous = json.loads(merged_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = None
+    previous_count = previous.get("stationCount", 0) if isinstance(previous, dict) else 0
+    if previous_count and len(merged_stations) < previous_count * 0.7:
+        raise ValueError(
+            f"整合測站數異常下降：目前 {len(merged_stations)} 站，"
+            f"前次 {previous_count} 站；為避免發布不完整資料，保留舊檔。"
+        )
+
     # 1) 保留三份官方原始 JSON，供其他既有前端功能使用。
     for dataset_id, payload in fetched_payloads.items():
         output_path = Path("data") / f"cwa-{dataset_id}.json"
@@ -262,14 +278,6 @@ def main():
         )
 
     # 2) 同時更新 app.js 使用的整合格式，避免它繼續讀取舊檔。
-    merged_path = Path("data/cwa-observations.json")
-    previous = None
-    if merged_path.exists():
-        try:
-            previous = json.loads(merged_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            previous = None
-
     merged_output = {
         "success": True,
         "source": "中央氣象署",
