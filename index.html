@@ -974,36 +974,7 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
 
     </section>
 
-    <section class="nationwide-overview" id="nationwide-overview" aria-label="全台觀測概況">
-      <div class="overview-group">
-        <h2>📊 全台觀測概況</h2>
-        <div class="overview-grid">
-          <article class="overview-card"><div class="overview-label">🌡️ 全台平均氣溫</div><strong id="overview-avg-temp">--</strong><p id="overview-temp-count">有效氣溫觀測 -- 站</p></article>
-          <article class="overview-card"><div class="overview-label">📍 有效氣溫測站</div><strong id="overview-temp-stations">-- 站</strong><p id="overview-total-stations">總測站 -- 站</p></article>
-          <article class="overview-card"><div class="overview-label">🌧️ 有效雨量測站</div><strong id="overview-rain-stations">-- 站</strong><p>具有有效雨量數值的測站</p></article>
-          <article class="overview-card"><div class="overview-label">💨 有效風速測站</div><strong id="overview-wind-stations">-- 站</strong><p>具有有效風速數值的測站</p></article>
-        </div>
-      </div>
-      <div class="overview-group">
-        <h2>🌡️ 全台即時極值</h2>
-        <div class="overview-grid">
-          <article class="overview-card extreme-card"><div class="overview-label">🔥 最高氣溫</div><strong id="overview-max-temp">--</strong><b id="overview-max-temp-station">資料載入中</b><p id="overview-max-temp-location">--</p></article>
-          <article class="overview-card extreme-card"><div class="overview-label">❄️ 最低氣溫</div><strong id="overview-min-temp">--</strong><b id="overview-min-temp-station">資料載入中</b><p id="overview-min-temp-location">--</p></article>
-          <article class="overview-card extreme-card"><div class="overview-label">💨 最大陣風</div><strong id="overview-max-gust">--</strong><b id="overview-max-gust-station">資料載入中</b><p id="overview-max-gust-location">--</p></article>
-          <article class="overview-card extreme-card"><div class="overview-label">🌧️ 最大雨量</div><strong id="overview-max-rain">--</strong><b id="overview-max-rain-station">資料載入中</b><p id="overview-max-rain-location">--</p></article>
-        </div>
-      </div>
-      <div class="overview-group">
-        <h2>🧭 各區平均氣溫</h2>
-        <div class="overview-grid region-grid">
-          <article class="overview-card region-card"><div><b>北部</b><p id="overview-region-north-count">-- 站</p></div><strong id="overview-region-north-temp">--°C</strong></article>
-          <article class="overview-card region-card"><div><b>中部</b><p id="overview-region-central-count">-- 站</p></div><strong id="overview-region-central-temp">--°C</strong></article>
-          <article class="overview-card region-card"><div><b>南部</b><p id="overview-region-south-count">-- 站</p></div><strong id="overview-region-south-temp">--°C</strong></article>
-          <article class="overview-card region-card"><div><b>東部</b><p id="overview-region-east-count">-- 站</p></div><strong id="overview-region-east-temp">--°C</strong></article>
-          <article class="overview-card region-card"><div><b>離島</b><p id="overview-region-islands-count">-- 站</p></div><strong id="overview-region-islands-temp">--°C</strong></article>
-        </div>
-      </div>
-    </section>
+
 
 
 
@@ -1103,6 +1074,7 @@ let gpsMarker = null;
 let gpsAccuracyCircle = null;
 let mapMetric = 'temperature';
 let locating = false;
+let autoLocationRequested = false;
 let markerClusterReady = false;
 
 const $ = selector => document.querySelector(selector);
@@ -1450,21 +1422,15 @@ function setupLocation() {
     <div class="xuan-location-title">
       <span class="xuan-location-pin">📍</span>
       <b>所在地天氣</b>
-      <span id="location-label">臺灣・尚未定位</span>
-    </div>
-    <div class="xuan-location-actions">
-      <button id="gps-button" type="button">重新定位</button>
+      <span id="location-label">正在取得所在地資訊…</span>
     </div>
   `;
-
-  const button = $('#gps-button');
-  if (button) button.addEventListener('click', locateUser);
 
   if (!$('#gps-status')) {
     const status = document.createElement('div');
     status.id = 'gps-status';
     status.className = 'xuan-gps-status';
-    status.textContent = '尚未定位，按「重新定位」取得最近測站';
+    status.textContent = '正在自動取得所在地最近氣象測站…';
     box.insertAdjacentElement('afterend', status);
   }
 }
@@ -2274,6 +2240,11 @@ async function loadWeatherData() {
 
     stations = data.stations.map(parseStation);
     renderNationwideOverview();
+    if (!autoLocationRequested) {
+      autoLocationRequested = true;
+      // 首次取得測站資料後自動定位，不再要求使用者按按鈕。
+      setTimeout(() => locateUser(), 0);
+    }
 
     const validTemperature = stations.filter(
       s => s.temperature !== null
@@ -2305,28 +2276,14 @@ async function loadWeatherData() {
         updateLocal(selected);
       }
     } else {
-      $('.temperature').innerHTML =
-        `${fmt(average('temperature'))}<small>°C</small>`;
-
-      $('.condition').textContent =
-        `全臺測站平均氣溫｜${validTemperature.length} 個有效測站`;
-
-      $('.feels').textContent =
-        '全臺平均統計｜非所在地觀測';
-
+      $('.temperature').innerHTML = `--<small>°C</small>`;
+      $('.condition').textContent = '正在取得所在地即時觀測';
+      $('.feels').textContent = '等待所在地最近氣象測站資料';
       const metrics = document.querySelectorAll('.metric strong');
-
-      if (metrics[0]) metrics[0].innerHTML =
-        `${fmt(average('humidity'))}<em>%</em>`;
-
-      if (metrics[1]) metrics[1].innerHTML =
-        `${fmt(average('wind'))}<em>m/s</em>`;
-
-      if (metrics[2]) metrics[2].innerHTML =
-        `${fmt(maximum('gust'))}<em>m/s</em>`;
-
-      if (metrics[3]) metrics[3].innerHTML =
-        `${fmt(maximum('rain'))}<em>mm</em>`;
+      if (metrics[0]) metrics[0].innerHTML = `--<em>%</em>`;
+      if (metrics[1]) metrics[1].innerHTML = `--<em>m/s</em>`;
+      if (metrics[2]) metrics[2].innerHTML = `--<em>m/s</em>`;
+      if (metrics[3]) metrics[3].innerHTML = `--<em>mm</em>`;
     }
 
     drawMarkers();
