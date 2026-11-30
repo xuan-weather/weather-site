@@ -917,44 +917,8 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
       </div>
 
 
-      <!-- 即時氣象數據 -->
-
-      <div class="metrics">
-
-        <div class="metric">
-          <label>相對濕度</label>
-          <strong>--<em>%</em></strong>
-        </div>
-
-        <div class="metric">
-          <label>平均風速</label>
-          <strong>--<em>m/s</em></strong>
-        </div>
-
-        <div class="metric">
-          <label>最大陣風</label>
-          <strong>--<em>m/s</em></strong>
-        </div>
-
-        <div class="metric">
-          <label>累積雨量</label>
-          <strong>--<em>mm</em></strong>
-        </div>
-
-      </div>
-
       <!-- 所在地延伸資訊：今日天氣變化與日出日落 -->
-      <div class="xuan-local-extra" aria-label="所在地日照資訊">
-        <section class="xuan-local-info-card" aria-label="日出日落資訊">
-          <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">SUNRISE & SUNSET</span><h3>🌅 日出日落資訊</h3></div><span class="xuan-local-date" id="xuan-sun-date">今日</span></div>
-          <div class="xuan-sun-arc" aria-hidden="true"><span>🌄</span></div>
-          <div class="xuan-sun-times">
-            <div><small>🌅 日出</small><strong id="xuan-sunrise">--:--</strong></div>
-            <div><small>🌇 日落</small><strong id="xuan-sunset">--:--</strong></div>
-          </div>
-          <div class="xuan-daylight" id="xuan-daylight">請按「重新定位」取得所在地日照資訊</div>
-          <p class="xuan-local-source" id="xuan-sun-source">日出日落：Open-Meteo 天文日照資料｜需取得定位座標</p>
-        </section>
+      <div class="xuan-local-extra" aria-label="所在地專業監測與日照資訊">
         <div class="xuan-local-monitor-grid" aria-label="所在地專業氣象監測">
           <section class="xuan-local-info-card xuan-monitor-card" aria-label="紫外線監測">
             <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">UV INDEX</span><h3>☀️ 紫外線監測</h3></div><span class="xuan-local-date" id="xuan-uv-level">等待資料</span></div>
@@ -986,6 +950,17 @@ body:not(.light) .xuan-local-date{background:#1b3553;color:#b8d9fb}
             <p class="xuan-local-source" id="xuan-visibility-meta">資料來源：中央氣象署最近測站觀測</p>
           </section>
         </div>
+        <section class="xuan-local-info-card" aria-label="日出日落資訊">
+          <div class="xuan-local-info-head"><div><span class="xuan-local-kicker">SUNRISE & SUNSET</span><h3>🌅 日出日落資訊</h3></div><span class="xuan-local-date" id="xuan-sun-date">今日</span></div>
+          <div class="xuan-sun-arc" aria-hidden="true"><span>🌄</span></div>
+          <div class="xuan-sun-times">
+            <div><small>🌅 日出</small><strong id="xuan-sunrise">--:--</strong></div>
+            <div><small>🌇 日落</small><strong id="xuan-sunset">--:--</strong></div>
+          </div>
+          <div class="xuan-daylight" id="xuan-daylight">請按「重新定位」取得所在地日照資訊</div>
+          <p class="xuan-local-source" id="xuan-sun-source">日出日落：Open-Meteo 天文日照資料｜需取得定位座標</p>
+        </section>
+
       </div>
 
     </section>
