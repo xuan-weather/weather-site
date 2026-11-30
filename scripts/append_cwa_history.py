@@ -79,6 +79,9 @@ def main():
         payload["stations"][sid] = [p for p in points if int(p.get("ts", 0)) >= cutoff][-4320:]
     if not any(payload["stations"].values()):
         raise RuntimeError("No historical points could be generated")
+    if added == 0:
+        print(f"History unchanged: no new official observation timestamps; stations: {len(payload['stations'])}")
+        return
     payload["updatedAt"] = datetime.now().astimezone().isoformat(timespec="seconds")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     tmp = OUT.with_suffix(".json.tmp")
