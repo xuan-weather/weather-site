@@ -53,12 +53,25 @@ jobs:
               ("高雄市","065"),("新北市","069"),("臺中市","073"),("臺南市","077"),
               ("連江縣","081"),("金門縣","085")
           ]
+          import time
           def fetch_county(item):
               county_name, code = item
               dataset_id = "F-D0047-" + code
-              data = get_json(f"https://opendata.cwa.gov.tw/api/v1/rest/datastore/{dataset_id}", {
-                  "Authorization":cwa_key, "format":"JSON"
-              })
+              last_error = None
+              data = None
+              for attempt in range(1, 5):
+                  try:
+                      data = get_json(f"https://opendata.cwa.gov.tw/api/v1/rest/datastore/{dataset_id}", {
+                          "Authorization":cwa_key, "format":"JSON"
+                      })
+                      break
+                  except Exception as exc:
+                      last_error = exc
+                      print(f"RETRY {county_name} {dataset_id} attempt {attempt}/4: {exc}")
+                      if attempt < 4:
+                          time.sleep(attempt * 4)
+              if data is None:
+                  raise RuntimeError(f"{county_name} {dataset_id} failed after 4 attempts: {last_error}")
               if str(data.get("success","")).lower() not in ("true","1"):
                   raise RuntimeError(f"{county_name} {dataset_id}: {data.get('message','API unsuccessful')}")
               records = data.get("records",{})
@@ -90,7 +103,7 @@ jobs:
           combined_groups = []
           county_errors = []
           township_total = 0
-          with ThreadPoolExecutor(max_workers=5) as pool:
+          with ThreadPoolExecutor(max_workers=2) as pool:
               futures = {pool.submit(fetch_county,item):item for item in counties}
               for future in as_completed(futures):
                   county_name, code = futures[future]
