@@ -972,9 +972,6 @@ body:not(.light) .xuan-risk-chip{background:#1b3553;color:#b8d9fb}
       <a class="xuan-entry" href="#history-analysis"><span class="xuan-entry-icon">📈</span><span><b>氣象歷史分析</b><small>溫度、雨量、風速與陣風趨勢</small></span></a>
       <a class="xuan-entry" href="#hydrology-monitor"><span class="xuan-entry-icon">💧</span><span><b>水文監測</b><small>水庫蓄水、河川水位與觀測時間</small></span></a>
       <a class="xuan-entry" href="#lightning-monitor"><span class="xuan-entry-icon">⚡</span><span><b>雷電監測</b><small>近一小時閃電位置與密度</small></span></a>
-      <a class="xuan-entry" href="#visibility-monitor"><span class="xuan-entry-icon">🌫️</span><span><b>能見度監測</b><small>測站能見度與低能見度排行</small></span></a>
-      <a class="xuan-entry" href="#uv-monitor"><span class="xuan-entry-icon">☀️</span><span><b>紫外線監測</b><small>即時 UV 指數與曝曬風險</small></span></a>
-      <a class="xuan-entry" href="#cold-risk-monitor"><span class="xuan-entry-icon">🥶</span><span><b>寒冷風險分析</b><small>低溫、風寒與體感風險分布</small></span></a>
       <a class="xuan-entry" href="#nationwide-air-quality"><span class="xuan-entry-icon">🌱</span><span><b>空氣品質中心</b><small>AQI、PM2.5 與污染物觀測</small></span></a>
     </div></div>
   </section>
@@ -1008,28 +1005,9 @@ body:not(.light) .xuan-risk-chip{background:#1b3553;color:#b8d9fb}
         <div class="xuan-data-list" id="xuan-lightning-list"><div class="xuan-data-empty">等待雷電資料同步</div></div>
         <div class="xuan-source-note" id="xuan-lightning-meta">資料來源：中央氣象署 O-A0039-001｜官方資料每5分鐘更新，內容涵蓋過去1小時</div>
       </article>
-      <article class="xuan-module" id="visibility-monitor"><h3>🌫️ 能見度監測</h3><p class="hint">依氣象署10分鐘綜觀觀測的能見度描述整理，排序較低能見度測站</p>
-        <div class="xuan-data-grid" id="xuan-visibility-summary"><div class="xuan-data-tile"><small>有效測站</small><strong>--</strong></div><div class="xuan-data-tile"><small>低能見度站</small><strong>--</strong></div><div class="xuan-data-tile"><small>最低描述值</small><strong>--</strong></div></div>
-        <div class="xuan-data-list" id="xuan-visibility-list"><div class="xuan-data-empty">等待氣象觀測資料載入</div></div>
-        <div class="xuan-source-note">資料來源：中央氣象署 O-A0003-001｜能見度描述為區間值，非精密儀器距離讀數</div>
-      </article>
-      <article class="xuan-module" id="uv-monitor"><h3>☀️ 紫外線監測</h3><p class="hint">以目前10分鐘觀測資料呈現測站 UV 指數；每日最大值另以官方日資料為準</p>
-        <div class="xuan-data-grid" id="xuan-uv-summary"><div class="xuan-data-tile"><small>有效測站</small><strong>--</strong></div><div class="xuan-data-tile"><small>最高 UV</small><strong>--</strong></div><div class="xuan-data-tile"><small>高量級測站</small><strong>--</strong></div></div>
-        <div class="xuan-data-list" id="xuan-uv-list"><div class="xuan-data-empty">等待紫外線資料載入</div></div>
-        <div class="xuan-source-note">資料來源：中央氣象署 O-A0003-001 UVIndex；官方每日最大值資料集 O-A0005-001</div>
-      </article>
     </div>
   </section>
 
-  <!-- 第二階段：寒冷風險 -->
-  <section class="xuan-center" id="risk-center" aria-label="氣象風險分析中心">
-    <div class="xuan-center-head"><div><span class="xuan-kicker">WEATHER RISK ANALYTICS</span><h2>🥶 寒冷風險分析</h2><p>依測站氣溫及風速估算風寒指數，協助辨識低溫與強風疊加區域</p></div><span class="xuan-risk-chip">估算指標・非官方警報</span></div>
-    <div class="xuan-center-panel" id="cold-risk-monitor">
-      <div class="xuan-data-grid" id="xuan-cold-summary"><div class="xuan-data-tile"><small>有效測站</small><strong>--</strong></div><div class="xuan-data-tile"><small>低溫測站 ≤ 10°C</small><strong>--</strong></div><div class="xuan-data-tile"><small>最低估算風寒</small><strong>--</strong></div></div>
-      <div class="xuan-data-list" id="xuan-cold-list"><div class="xuan-data-empty">等待氣象觀測資料載入</div></div>
-      <div class="xuan-source-note">風寒指數採標準風寒公式，僅在氣溫 ≤10°C 且風速符合公式適用條件時估算；不等同官方低溫特報或人體醫療風險評估</div>
-    </div>
-  </section>
 
   <!-- =====================================
        頁尾
@@ -2656,9 +2634,6 @@ startWeather();
   const obsTime = s => get(s?.ObsTime,'DateTime','dateTime') || get(s,'time','DateTime') || '';
   const temp = s => num(get(weather(s),'AirTemperature','TEMP','temperature'));
   const wind = s => num(get(weather(s),'WindSpeed','WDSD','wind'));
-  const uv = s => num(get(weather(s),'UVIndex','uvIndex'));
-  const vis = s => String(get(weather(s),'VisibilityDescription','Visibility','visibilityDescription')??'').trim();
-  const parseVisibility = value => {const s=String(value||'').replace(/公里|km/gi,'').trim();if(!s||s==='-99'||s==='X')return null;if(s.startsWith('<'))return Number(s.slice(1))*.5;if(s.startsWith('>'))return Number(s.slice(1));if(s.includes('-')){const a=s.split('-').map(Number);return a.every(Number.isFinite)?(a[0]+a[1])/2:null;}const n=Number(s);return Number.isFinite(n)?n:null;};
   const tile = (label,value,unit='') => `<div class="xuan-data-tile"><small>${esc(label)}</small><strong>${esc(value)}<em>${esc(unit)}</em></strong></div>`;
   const row = (name,sub,value) => `<div class="xuan-data-row"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><strong>${esc(value)}</strong></div>`;
   const showEmpty = (id,msg) => {const n=$id(id);if(n)n.innerHTML=`<div class="xuan-data-empty">${esc(msg)}</div>`;};
@@ -2670,31 +2645,6 @@ startWeather();
     if(Array.isArray(payload.stations)){liveStations=payload.stations.map(s=>({StationId:s.id,StationName:s.name,GeoInfo:{CountyName:s.county,TownName:s.town,Coordinates:[{CoordinateName:'WGS84',StationLatitude:s.lat,StationLongitude:s.lon}]},ObsTime:{DateTime:s.time},WeatherElement:{AirTemperature:s.temperature,WindSpeed:s.wind,UVIndex:s.uv,VisibilityDescription:s.visibility}}));}
     else liveStations=records(payload);
     if(!liveStations.length)throw new Error('官方資料中沒有有效測站');
-    renderVisibility();renderUV();renderCold();
-  }
-
-  function renderVisibility(){
-    const rows=liveStations.map(s=>({s,v:vis(s),n:parseVisibility(vis(s))})).filter(x=>x.n!==null).sort((a,b)=>a.n-b.n);
-    const low=rows.filter(x=>x.n<=6);
-    $id('xuan-visibility-summary').innerHTML=[tile('有效測站',rows.length+' 站'),tile('低能見度 ≤6 km',low.length+' 站'),tile('最低描述值',rows[0]?.v||'--')].join('');
-    const list=$id('xuan-visibility-list');if(!rows.length){showEmpty('xuan-visibility-list','目前沒有有效能見度描述資料');return;}
-    list.innerHTML=rows.slice(0,12).map(x=>row(stationName(x.s),[countyName(x.s),townName(x.s),timeLabel(obsTime(x.s))].filter(Boolean).join('・'),x.v+' km')).join('');
-  }
-  function uvLabel(v){if(v<3)return '低量級';if(v<6)return '中量級';if(v<8)return '高量級';if(v<11)return '過量級';return '危險級';}
-  function renderUV(){
-    const rows=liveStations.map(s=>({s,v:uv(s)})).filter(x=>x.v!==null&&x.v>=0).sort((a,b)=>b.v-a.v);const high=rows.filter(x=>x.v>=6).length;
-    $id('xuan-uv-summary').innerHTML=[tile('有效測站',rows.length+' 站'),tile('最高 UV',rows[0]?.v??'--'),tile('UV ≥ 6 測站',high+' 站')].join('');
-    if(!rows.length){showEmpty('xuan-uv-list','目前沒有有效 UV 指數資料');return;}
-    $id('xuan-uv-list').innerHTML=rows.slice(0,12).map(x=>row(stationName(x.s),[countyName(x.s),uvLabel(x.v),timeLabel(obsTime(x.s))].filter(Boolean).join('・'),x.v+' UV')).join('');
-  }
-  function windChill(t,ms){const kmh=ms*3.6;return 13.12+0.6215*t-11.37*Math.pow(kmh,.16)+0.3965*t*Math.pow(kmh,.16);}
-  function coldLevel(wc){if(wc<=-10)return '嚴寒';if(wc<=0)return '寒冷';if(wc<=10)return '偏冷';return '一般';}
-  function renderCold(){
-    const rows=liveStations.map(s=>{const t=temp(s),w=wind(s);const valid=t!==null&&w!==null&&t<=10&&w>=1.34;return {s,t,w,wc:valid?windChill(t,w):t};}).filter(x=>x.t!==null).sort((a,b)=>a.wc-b.wc);
-    const low=rows.filter(x=>x.t<=10);const valid=rows.filter(x=>x.wc!==null);
-    $id('xuan-cold-summary').innerHTML=[tile('有效氣溫測站',rows.length+' 站'),tile('低溫測站 ≤10°C',low.length+' 站'),tile('最低估算風寒',valid[0]?.wc!==null&&valid[0]?.wc!==undefined?valid[0].wc.toFixed(1)+'°C':'--')].join('');
-    const list=$id('xuan-cold-list');if(!low.length){showEmpty('xuan-cold-list','目前沒有氣溫 ≤10°C 的測站');return;}
-    list.innerHTML=low.slice(0,15).map(x=>row(stationName(x.s),`${countyName(x.s)}・氣溫 ${x.t.toFixed(1)}°C・風速 ${x.w===null?'--':x.w.toFixed(1)+' m/s'}・${coldLevel(x.wc)}`,x.wc===null?x.t.toFixed(1)+'°C':x.wc.toFixed(1)+'°C')).join('');
   }
 
   function stationHistoryMap(){const map={};for(const s of liveStations)map[stationId(s)]={name:stationName(s),county:countyName(s),town:townName(s)};return map;}
