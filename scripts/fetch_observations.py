@@ -2,6 +2,9 @@ import copy
 import json
 import os
 import sys
+import time
+import socket
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -39,17 +42,58 @@ def fetch_dataset(dataset_id):
     })
     request = urllib.request.Request(
         f"{base_url}?{params}",
-        headers={"User-Agent": "Xuan-Weather/1.0"},
+        headers={"User-Agent": "Xuan-Weather/1.1"},
     )
 
-    with urllib.request.urlopen(request, timeout=60) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+    # CWA API 偶爾會出現讀取逾時或短暫服務異常。
+    # 每個資料集最多嘗試 4 次，避免單次網路抖動中斷整批更新。
+    max_attempts = 4
+    timeout_seconds = 90
+    for attempt in range(1, max_attempts + 1):
+        try:
+            print(
+                f"{dataset_id} 請求中（第 {attempt}/{max_attempts} 次，"
+                f"逾時上限 {timeout_seconds} 秒）",
+                flush=True,
+            )
+            with urllib.request.urlopen(
+                request, timeout=timeout_seconds
+            ) as response:
+                payload = json.loads(response.read().decode("utf-8"))
 
-    if not isinstance(payload, dict):
-        raise ValueError(f"{dataset_id} 回傳格式錯誤")
+            if not isinstance(payload, dict):
+                raise ValueError(f"{dataset_id} 回傳格式錯誤")
 
-    stations = get_records(payload, dataset_id)
-    return payload, stations
+            stations = get_records(payload, dataset_id)
+            return payload, stations
+
+        except urllib.error.HTTPError as error:
+            retryable = error.code == 429 or 500 <= error.code < 600
+            if not retryable or attempt == max_attempts:
+                raise
+            print(
+                f"{dataset_id} HTTP {error.code}，稍後重試",
+                flush=True,
+            )
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            socket.timeout,
+            ConnectionError,
+            json.JSONDecodeError,
+        ) as error:
+            if attempt == max_attempts:
+                raise
+            print(
+                f"{dataset_id} 暫時性連線／讀取錯誤：{error}",
+                flush=True,
+            )
+
+        delay = 8 * (2 ** (attempt - 1))
+        print(f"{dataset_id} 等待 {delay} 秒後重試", flush=True)
+        time.sleep(delay)
+
+    raise RuntimeError(f"{dataset_id} 重試次數已用盡")
 
 
 def get_station_id(station):
