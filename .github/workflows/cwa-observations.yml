@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/append_cwa_history.py"
+      - "scripts/fetch_observations.py"
       - ".github/workflows/cwa-observations.yml"
   workflow_dispatch:
   schedule:
