@@ -40,13 +40,20 @@ jobs:
           if str(forecast.get("success","")).lower() not in ("true","1"):
               raise RuntimeError("CWA F-D0047-093 API returned an unsuccessful response")
           records = forecast.get("records",{})
-          locations = records.get("locations",[]) if isinstance(records,dict) else []
-          if not locations:
-              raise RuntimeError("CWA forecast response has no township locations")
+          # CWA F-D0047-093 uses the capitalized JSON keys Locations / Location.
+          locations = (records.get("locations") or records.get("Locations") or []) if isinstance(records,dict) else []
+          if not isinstance(locations,list) or not locations:
+              raise RuntimeError("CWA F-D0047-093 response has no records.Locations array")
+          township_count = sum(
+              len(group.get("location") or group.get("Location") or [])
+              for group in locations if isinstance(group,dict)
+          )
+          if township_count < 300:
+              raise RuntimeError(f"Expected nationwide township data; received only {township_count} locations")
           (out/"cwa-forecast-24h.json").write_text(json.dumps({
               "success":True,"updatedAt":now,"source":"CWA F-D0047-093","records":records
           },ensure_ascii=False),encoding="utf-8")
-          print("Fetched CWA township groups:",len(locations))
+          print("Fetched CWA township groups:",len(locations),"townships:",township_count)
           PY
       - name: Commit refreshed JSON
         run: |
