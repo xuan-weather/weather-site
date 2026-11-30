@@ -1,6 +1,11 @@
 name: CWA Observations Auto Update
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/append_cwa_history.py"
+      - ".github/workflows/cwa-observations.yml"
   workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
