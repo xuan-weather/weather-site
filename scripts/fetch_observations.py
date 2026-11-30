@@ -21,108 +21,155 @@ DATASETS = (
 )
 
 
-def get_records(payload, dataset_id):
+def normalize_payload(payload, dataset_id):
+    """Normalize CWA File API and legacy REST API responses to records.Station."""
+    if not isinstance(payload, dict):
+        raise ValueError(f"{dataset_id} 回傳格式錯誤")
+
     records = payload.get("records")
     if not isinstance(records, dict):
         records = payload.get("result", {}).get("records")
 
+    # CWA File Download API wraps the dataset under cwaopendata.dataset.
+    if not isinstance(records, dict):
+        envelope = payload.get("cwaopendata")
+        dataset = envelope.get("dataset") if isinstance(envelope, dict) else None
+        if isinstance(dataset, dict):
+            if isinstance(dataset.get("records"), dict):
+                records = dataset["records"]
+            elif isinstance(dataset.get("Station"), list):
+                records = dataset
+            elif isinstance(dataset.get("station"), list):
+                records = {"Station": dataset["station"]}
+            elif isinstance(dataset.get("location"), list):
+                # Some CWA products use lower-case location arrays; do not silently
+                # reinterpret unknown shapes as station observations.
+                records = dataset
+
+    if isinstance(records, dict):
+        payload["records"] = records
     stations = records.get("Station") if isinstance(records, dict) else None
     if not isinstance(stations, list) or not stations:
-        raise ValueError(f"{dataset_id} 沒有取得有效測站資料")
-    return stations
+        keys = list(payload.keys())
+        nested = list(records.keys()) if isinstance(records, dict) else []
+        raise ValueError(
+            f"{dataset_id} 沒有有效 records.Station；"
+            f"top-level={keys}, records={nested}"
+        )
+    return payload, stations
+
+
+def load_cached_dataset(dataset_id):
+    cache_path = Path("data") / f"cwa-{dataset_id}.json"
+    if not cache_path.exists():
+        raise ValueError(f"{dataset_id} 沒有可用的本機快取")
+    cached_payload = json.loads(cache_path.read_text(encoding="utf-8"))
+    cached_payload, cached_stations = normalize_payload(cached_payload, dataset_id)
+    return cached_payload, cached_stations
 
 
 def fetch_dataset(dataset_id):
+    # Use the official File Download API. Its daily quota is separate from
+    # the REST data-extraction API, which has reached the account's 2 GB limit.
     base_url = (
-        "https://opendata.cwa.gov.tw/api/v1/rest/datastore/"
+        "https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/"
         + dataset_id
     )
     params = urllib.parse.urlencode({
         "Authorization": API_KEY,
         "format": "JSON",
     })
+    request_headers = {"User-Agent": "Xuan-Weather/1.2", "Accept": "application/json"}
+    etag_path = Path("data/cwa-etags") / f"{dataset_id}.etag"
+    if etag_path.exists():
+        etag = etag_path.read_text(encoding="utf-8").strip()
+        if etag:
+            request_headers["If-None-Match"] = etag
+
     request = urllib.request.Request(
         f"{base_url}?{params}",
-        headers={"User-Agent": "Xuan-Weather/1.1"},
+        headers=request_headers,
     )
 
-    # CWA API 偶爾會出現讀取逾時或短暫服務異常。
-    # 每個資料集最多嘗試 4 次，避免單次網路抖動中斷整批更新。
-    max_attempts = 3
+    max_attempts = 2
     timeout_seconds = 25
     for attempt in range(1, max_attempts + 1):
         try:
             print(
-                f"{dataset_id} 請求中（第 {attempt}/{max_attempts} 次，"
-                f"逾時上限 {timeout_seconds} 秒）",
+                f"{dataset_id} 檔案下載 API 請求中（第 {attempt}/{max_attempts} 次，"
+                f"逾時上限 {timeout_seconds} 秒；使用 ETag 快取）",
                 flush=True,
             )
-            with urllib.request.urlopen(
-                request, timeout=timeout_seconds
-            ) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-
-            if not isinstance(payload, dict):
-                raise ValueError(f"{dataset_id} 回傳格式錯誤")
-
-            stations = get_records(payload, dataset_id)
-            return payload, stations
+            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+                raw = response.read()
+                payload = json.loads(raw.decode("utf-8"))
+                payload, stations = normalize_payload(payload, dataset_id)
+                response_etag = response.headers.get("ETag")
+                print(
+                    f"{dataset_id} 檔案下載成功：HTTP {response.status}，"
+                    f"{len(raw)} bytes，{len(stations)} 站",
+                    flush=True,
+                )
+                return payload, stations, "fresh", response_etag
 
         except urllib.error.HTTPError as error:
+            if error.code == 304:
+                try:
+                    cached_payload, cached_stations = load_cached_dataset(dataset_id)
+                    print(
+                        f"{dataset_id} HTTP 304：官方資料未變更，"
+                        f"沿用已驗證快取（{len(cached_stations)} 站）",
+                        flush=True,
+                    )
+                    return None, cached_stations, "not_modified", None
+                except (OSError, json.JSONDecodeError, ValueError) as cache_error:
+                    print(
+                        f"{dataset_id} HTTP 304 但本機快取無效：{cache_error}",
+                        flush=True,
+                    )
+                    break
+
             retryable = error.code == 429 or 500 <= error.code < 600
-            if not retryable:
-                print(f"{dataset_id} 不可重試的 HTTP {error.code}，改用快取", flush=True)
+            if not retryable or attempt == max_attempts:
+                print(
+                    f"{dataset_id} 檔案下載 API HTTP {error.code}，"
+                    "本次無法確認最新資料",
+                    flush=True,
+                )
                 break
-            if attempt == max_attempts:
-                print(f"{dataset_id} 已達重試上限，改用快取", flush=True)
-                break
-            print(
-                f"{dataset_id} HTTP {error.code}，稍後重試",
-                flush=True,
-            )
+            print(f"{dataset_id} HTTP {error.code}，等待後重試", flush=True)
+
         except (
-            urllib.error.URLError,
-            TimeoutError,
-            socket.timeout,
-            ConnectionError,
-            json.JSONDecodeError,
-            ValueError,
+            urllib.error.URLError, TimeoutError, socket.timeout,
+            ConnectionError, json.JSONDecodeError, ValueError,
         ) as error:
             if attempt == max_attempts:
-                print(f"{dataset_id} 已達重試上限，改用快取：{error}", flush=True)
+                print(
+                    f"{dataset_id} 檔案下載 API 已達重試上限：{error}",
+                    flush=True,
+                )
                 break
             print(
                 f"{dataset_id} 暫時性連線／讀取錯誤：{error}",
                 flush=True,
             )
 
-        delay = 5 * (2 ** (attempt - 1))
+        delay = 4 * attempt
         print(f"{dataset_id} 等待 {delay} 秒後重試", flush=True)
         time.sleep(delay)
 
-    # API 多次逾時時，優先沿用 repository 內最近一次有效快取，
-    # 避免單一資料集故障讓其他可用觀測資料全部停止更新。
-    cache_path = Path("data") / f"cwa-{dataset_id}.json"
-    if cache_path.exists():
-        try:
-            cached_payload = json.loads(cache_path.read_text(encoding="utf-8"))
-            cached_stations = get_records(cached_payload, dataset_id)
-            print(
-                f"警告：{dataset_id} 本次 API 無法取得，改用快取資料 "
-                f"({len(cached_stations)} 站；不覆寫原始快取)",
-                flush=True,
-            )
-            return None, cached_stations
-        except (OSError, json.JSONDecodeError, ValueError) as error:
-            print(f"{dataset_id} 快取無效，無法沿用：{error}", flush=True)
-
-    print(
-        f"警告：{dataset_id} 本次抓取失敗且沒有有效快取，"
-        "略過此資料集，繼續其他觀測來源。",
-        flush=True,
-    )
-    return None, []
-
+    # Keep old files intact, but report this as stale rather than a successful update.
+    try:
+        cached_payload, cached_stations = load_cached_dataset(dataset_id)
+        print(
+            f"錯誤：{dataset_id} 本次未取得新資料，僅找到舊快取 "
+            f"({len(cached_stations)} 站)；不會將此輪標記為更新成功。",
+            flush=True,
+        )
+        return None, cached_stations, "stale_cache", None
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        print(f"錯誤：{dataset_id} 沒有有效快取：{error}", flush=True)
+        return None, [], "unavailable", None
 
 def get_station_id(station):
     value = (
@@ -233,6 +280,8 @@ def main():
     # 先全部抓取與驗證成功，再一次產生四份檔案。
     fetched_payloads = {}
     dataset_results = {}
+    dataset_statuses = {}
+    dataset_etags = {}
 
     print("開始平行取得三個 CWA 觀測資料集（各來源獨立重試與快取備援）", flush=True)
     with ThreadPoolExecutor(max_workers=len(DATASETS)) as executor:
@@ -241,14 +290,22 @@ def main():
         for future in as_completed(futures):
             dataset_id = futures[future]
             try:
-                payload, stations = future.result()
+                payload, stations, status, response_etag = future.result()
             except Exception as error:
                 print(f"警告：{dataset_id} 抓取程序異常，將檢查快取：{error}", flush=True)
-                payload, stations = None, []
+                payload, stations, status, response_etag = None, [], "unavailable", None
             if payload is not None:
                 fetched_payloads[dataset_id] = payload
+            if response_etag:
+                dataset_etags[dataset_id] = response_etag
+            dataset_statuses[dataset_id] = status
             dataset_results[dataset_id] = stations
-            status = "最新 API 資料" if payload is not None else "快取／可用資料"
+            status_label = {
+                "fresh": "檔案下載 API 最新資料",
+                "not_modified": "HTTP 304 官方資料未變更",
+                "stale_cache": "舊快取（不可視為更新成功）",
+                "unavailable": "無可用資料",
+            }.get(status, status)
             print(
                 f"{dataset_id} {status}：{len(stations)} 站；"
                 f"最新觀測時間：{latest_obs_time(stations)}",
@@ -257,12 +314,14 @@ def main():
 
     # 每個來源都必須有最新 API 或有效快取；缺少任一來源就不發布
     # 部分合併結果，以免資料欄位看似成功更新、實際卻不完整。
-    missing_datasets = [dataset_id for dataset_id in DATASETS
-                        if not dataset_results.get(dataset_id)]
-    if missing_datasets:
+    # Only fresh HTTP 200 or verified HTTP 304 counts as a healthy source.
+    # A stale fallback cache must fail the run, not create a misleading green check.
+    unhealthy = [dataset_id for dataset_id in DATASETS
+                 if dataset_statuses.get(dataset_id) not in ("fresh", "not_modified")]
+    if unhealthy:
         raise ValueError(
-            "以下資料集沒有最新資料也沒有有效快取，保留上一版整合檔："
-            + ", ".join(missing_datasets)
+            "以下資料集未能確認官方最新狀態；已保留原始資料，不發布假更新："
+            + ", ".join(unhealthy)
         )
 
     merged_stations, source_counts = merge_datasets(dataset_results)
@@ -290,6 +349,13 @@ def main():
         output_path = Path("data") / f"cwa-{dataset_id}.json"
         atomic_write_json(output_path, payload)
         print(f"已更新：{output_path}")
+
+    # Save validators only after every source passed, so a failed partial run
+    # cannot advance an ETag while leaving its corresponding data file stale.
+    etag_dir = Path("data/cwa-etags")
+    etag_dir.mkdir(parents=True, exist_ok=True)
+    for dataset_id, etag in dataset_etags.items():
+        (etag_dir / f"{dataset_id}.etag").write_text(etag, encoding="utf-8")
     skipped = [dataset_id for dataset_id in DATASETS if not fetched_payloads.get(dataset_id)]
     if skipped:
         print(
