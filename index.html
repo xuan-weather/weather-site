@@ -603,6 +603,17 @@ body:not(.light) .foot{border-color:#263a52;color:#8498b2!important}
 .xuan-air-detail{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:#8291a5;font-size:10px}
 .xuan-air-empty,.xuan-forecast-empty{padding:22px;border:1px dashed #cbd9e9;border-radius:15px;color:#8291a5;text-align:center;font-size:13px}
 .xuan-air-meta{margin-top:12px;color:#8291a5;font-size:10px;line-height:1.6}
+.xuan-forecast-picker{display:grid;gap:13px;margin-bottom:16px}
+.xuan-forecast-picker-group{min-width:0}
+.xuan-forecast-picker-title{margin:0 0 8px;color:#718198;font-size:13px;font-weight:850}
+.xuan-forecast-county-buttons,.xuan-forecast-town-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.xuan-forecast-town-buttons{max-height:150px;overflow-y:auto;padding:2px 2px 5px}
+.xuan-forecast-choice{min-height:36px;padding:7px 13px;border:1px solid #d9e4f1;border-radius:999px;background:#fff;color:#405873;font:inherit;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap}
+.xuan-forecast-choice.is-active{border-color:#2f75bd;background:#2f75bd;color:#fff;box-shadow:0 3px 10px rgba(47,117,189,.16)}
+.xuan-forecast-picker-hint{color:#8291a5;font-size:12px;padding:8px}
+body:not(.light) .xuan-forecast-choice{background:#172b44;border-color:#38516e;color:#d7e4f4}
+body:not(.light) .xuan-forecast-choice.is-active{background:#2f75bd;border-color:#2f75bd;color:#fff}
+@media(max-width:540px){.xuan-forecast-choice{min-height:34px;padding:6px 11px;font-size:12px}.xuan-forecast-town-buttons{max-height:132px}}
 .xuan-forecast-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .xuan-forecast-toolbar label{color:#718198;font-size:12px;font-weight:800}
 .xuan-forecast-select{min-width:min(100%,260px);font-weight:750}
@@ -904,9 +915,15 @@ body:not(.light) .xuan-forecast-weather{color:#bdcde0}
       <span class="xuan-live-pill"><i></i> 官方鄉鎮預報</span>
     </div>
     <div class="xuan-feature-panel">
-      <div class="xuan-forecast-toolbar">
-        <label for="xuan-forecast-location">選擇縣市／鄉鎮</label>
-        <select class="xuan-forecast-select" id="xuan-forecast-location"><option value="">等待預報資料載入</option></select>
+      <div class="xuan-forecast-picker">
+        <div class="xuan-forecast-picker-group">
+          <div class="xuan-forecast-picker-title">選擇縣市</div>
+          <div class="xuan-forecast-county-buttons" id="xuan-forecast-county-buttons"><span class="xuan-forecast-picker-hint">等待預報資料載入</span></div>
+        </div>
+        <div class="xuan-forecast-picker-group">
+          <div class="xuan-forecast-picker-title">選擇鄉鎮市區</div>
+          <div class="xuan-forecast-town-buttons" id="xuan-forecast-town-buttons"><span class="xuan-forecast-picker-hint">請先選擇縣市</span></div>
+        </div>
       </div>
       <div class="xuan-forecast-summary" id="xuan-forecast-summary">
         <div class="xuan-forecast-summary-card"><small>目前預報地點</small><strong>資料載入中</strong></div>
@@ -2259,7 +2276,7 @@ startWeather();
   const AIR_URL = './data/air-quality.json';
   const FORECAST_URL = './data/cwa-forecast-24h.json';
   let airRows = [];
-  let forecastLocations = [];
+  let forecastLocations = [];\n  let selectedForecastCounty = '';\n  let selectedForecastIndex = -1;
   let airUpdatedAt = '';
   let forecastUpdatedAt = '';
   const el = id => document.getElementById(id);
@@ -2424,12 +2441,28 @@ startWeather();
     }).filter(s=>s.time);
     return {name,slots};
   }
+  function renderForecastPicker(){
+    const countyBox=el('xuan-forecast-county-buttons');
+    const townBox=el('xuan-forecast-town-buttons');
+    if(!countyBox||!townBox) return;
+    const counties=[...new Set(forecastLocations.map(loc=>loc.county).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+    if(!counties.length){
+      countyBox.innerHTML='<span class="xuan-forecast-picker-hint">目前沒有縣市資料</span>';
+      townBox.innerHTML='<span class="xuan-forecast-picker-hint">目前沒有鄉鎮資料</span>';
+      return;
+    }
+    if(!counties.includes(selectedForecastCounty)) selectedForecastCounty=counties[0];
+    countyBox.innerHTML=counties.map(county=>'<button type="button" class="xuan-forecast-choice'+(county===selectedForecastCounty?' is-active':'')+'" data-county="'+esc(county)+'">'+esc(county)+'</button>').join('');
+    const towns=forecastLocations.map((loc,index)=>({loc,index})).filter(item=>item.loc.county===selectedForecastCounty);
+    if(!towns.some(item=>item.index===selectedForecastIndex)) selectedForecastIndex=towns[0]?.index ?? -1;
+    townBox.innerHTML=towns.map(({loc,index})=>'<button type="button" class="xuan-forecast-choice xuan-forecast-town-choice'+(index===selectedForecastIndex?' is-active':'')+'" data-forecast-index="'+index+'">'+esc(loc.name)+'</button>').join('') || '<span class="xuan-forecast-picker-hint">此縣市暫無鄉鎮預報資料</span>';
+  }
   function renderForecast(){
-    const select=el('xuan-forecast-location');
     const summary=el('xuan-forecast-summary');
     const track=el('xuan-forecast-track');
-    if(!select||!summary||!track) return;
-    const selected=forecastLocations[Number(select.value)||0];
+    if(!summary||!track) return;
+    renderForecastPicker();
+    const selected=forecastLocations[selectedForecastIndex];
     if(!selected){track.innerHTML='<div class="xuan-forecast-empty">目前沒有可顯示的鄉鎮預報資料</div>';return;}
     const now=Date.now();
     const future=selected.slots.filter(s=>{
@@ -2439,7 +2472,7 @@ startWeather();
     if(!future.length){track.innerHTML='<div class="xuan-forecast-empty">此地點目前沒有未來 24 小時預報時段</div>';return;}
     const first=future[0];
     summary.innerHTML=[
-      ['目前預報地點',selected.name],
+      ['目前預報地點',(selected.county?selected.county+'・':'')+selected.name],
       ['氣溫',first.temperature===null?'--°C':first.temperature+'°C'],
       ['降雨機率',first.rain===null?'--%':first.rain+'%'],
       ['天氣',first.weather||'未提供']
@@ -2453,33 +2486,22 @@ startWeather();
   }
   function loadForecast(raw){
     const locations=getLocations(raw);
-    forecastLocations=locations.map(loc=>({...normalizeLocation(loc),county:loc.__countyName || loc.county || loc.CountyName || loc.AdministrativeAreaName || ''}))
-      .filter(l=>l.slots.length)
-      .sort((a,b)=>forecastRegion(a.county).localeCompare(forecastRegion(b.county),'zh-Hant') || a.county.localeCompare(b.county,'zh-Hant') || a.name.localeCompare(b.name,'zh-Hant'));
+    const previous=forecastLocations[selectedForecastIndex];
+    const previousCounty=selectedForecastCounty || previous?.county || '';
+    const previousTown=previous?.name || '';
+    forecastLocations=locations.map(loc=>({...normalizeLocation(loc),county:String(loc.__countyName || loc.county || loc.CountyName || loc.AdministrativeAreaName || '').trim()}))
+      .filter(l=>l.slots.length && l.county)
+      .sort((a,b)=>a.county.localeCompare(b.county,'zh-Hant') || a.name.localeCompare(b.name,'zh-Hant'));
     forecastUpdatedAt=raw.updatedAt || raw.records?.datasetDescription || '';
-    const select=el('xuan-forecast-location');
-    if(select){
-      const previousLabel=select.selectedOptions?.[0]?.textContent || '';
-      const regions=['北部','中部','南部','東部','離島','其他'];
-      select.innerHTML=regions.map(region=>{
-        const items=forecastLocations.map((loc,i)=>({loc,i})).filter(item=>forecastRegion(item.loc.county)===region);
-        if(!items.length) return '';
-        return '<optgroup label="'+region+'">'+items.map(({loc,i})=>{
-          const key=loc.county+'|'+loc.name;
-          const label=(loc.county?loc.county+'・':'')+loc.name;
-          return '<option value="'+i+'" data-key="'+esc(key)+'">'+esc(label)+'</option>';
-        }).join('')+'</optgroup>';
-      }).join('');
-      const previousIndex=forecastLocations.findIndex(loc=>((loc.county?loc.county+'・':'')+loc.name)===previousLabel || (loc.county+'|'+loc.name)===previousLabel);
-      if(previousIndex>=0) select.value=String(previousIndex);
-      else {
-        const locationLabel=el('location-label')?.textContent || '';
-        const town=locationLabel.split('・')[1] || '';
-        if(town){
-          const match=forecastLocations.findIndex(l=>l.name.includes(town));
-          if(match>=0) select.value=String(match);
-        }
-      }
+    const counties=[...new Set(forecastLocations.map(loc=>loc.county))];
+    selectedForecastCounty=counties.includes(previousCounty)?previousCounty:(counties[0]||'');
+    const sameTown=forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty && loc.name===previousTown);
+    if(sameTown>=0) selectedForecastIndex=sameTown;
+    else {
+      const locationLabel=el('location-label')?.textContent || '';
+      const town=locationLabel.split('・')[1] || '';
+      const nearby=forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty && loc.name.includes(town));
+      selectedForecastIndex=nearby>=0?nearby:forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty);
     }
     renderForecast();
   }
@@ -2497,7 +2519,19 @@ startWeather();
   }
   el('xuan-air-county')?.addEventListener('change',renderAir);
   el('xuan-air-search')?.addEventListener('input',renderAir);
-  el('xuan-forecast-location')?.addEventListener('change',renderForecast);
+  el('xuan-forecast-county-buttons')?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-county]');
+    if(!button) return;
+    selectedForecastCounty=button.dataset.county;
+    selectedForecastIndex=forecastLocations.findIndex(loc=>loc.county===selectedForecastCounty);
+    renderForecast();
+  });
+  el('xuan-forecast-town-buttons')?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-forecast-index]');
+    if(!button) return;
+    selectedForecastIndex=Number(button.dataset.forecastIndex);
+    renderForecast();
+  });
   window.loadXuanHomepageExtraData=loadExtraData;
   loadExtraData();
   setInterval(loadExtraData,30*60*1000);
