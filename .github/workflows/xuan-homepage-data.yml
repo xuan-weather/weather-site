@@ -1,6 +1,11 @@
 name: Xuan Weather - Air Quality and 24H Forecast
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xuan-homepage-data.yml'
+      - 'index.html'
   schedule:
     - cron: "17 * * * *"
 permissions:
