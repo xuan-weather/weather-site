@@ -77,7 +77,7 @@ jobs:
                       continue
                   children = group.get("location") or group.get("Location") or group.get("locations") or group.get("Locations")
                   if isinstance(children,list) and children:
-                      normalized_groups.append(group)
+                      normalized_groups.append({**group, "locationsName": county_name})
                       townships.extend(children)
                   elif group.get("locationName") or group.get("LocationName"):
                       townships.append(group)
