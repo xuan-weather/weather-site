@@ -2855,7 +2855,7 @@ startWeather();
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const taipeiDate = value => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(value);
+  const taipeiDate = value => {const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value);const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
   const clock = value => {const d=new Date(value);return Number.isNaN(d.getTime())?'--:--':d.toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false});};
   const localToday = () => taipeiDate(new Date());
   function renderToday(location){
@@ -2866,7 +2866,7 @@ startWeather();
     $('xuan-today-low').textContent=temps.length?Math.min(...temps).toFixed(1)+'°C':'--°C';
     $('xuan-today-rain').textContent=rains.length?Math.max(...rains)+'%':'--%';
     const track=$('xuan-today-track');
-    if(!slots.length){track.innerHTML='<div class="xuan-local-empty">目前沒有所在地今日預報時段；請稍後重新整理官方預報資料</div>';$('xuan-today-source').textContent='資料來源：中央氣象署官方鄉鎮預報｜今日預報資料尚未提供';return;}
+    if(!slots.length){const available=(location?.slots||[]).filter(slot=>slot.time).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));const nearest=available.filter(x=>Date.parse(x.time)>=Date.now()-12*60*60*1000).slice(0,6);if(nearest.length){const temps=nearest.map(x=>Number(x.temperature)).filter(Number.isFinite),rains=nearest.map(x=>Number(x.rain)).filter(Number.isFinite);$('xuan-today-high').textContent=temps.length?Math.max(...temps).toFixed(1)+'°C':'--°C';$('xuan-today-low').textContent=temps.length?Math.min(...temps).toFixed(1)+'°C':'--°C';$('xuan-today-rain').textContent=rains.length?Math.max(...rains)+'%':'--%';track.innerHTML=nearest.map(x=>'<div class="xuan-today-slot"><time>'+esc(clock(x.time))+'</time><span>🌤️</span><b>'+(x.temperature===null||x.temperature===undefined?'--':esc(x.temperature)+'°')+'</b><small>降雨 '+(x.rain===null||x.rain===undefined?'--':esc(x.rain)+'%')+'</small></div>').join('');$('xuan-today-source').textContent='資料來源：中央氣象署官方鄉鎮預報｜顯示目前可用預報時段';return;}track.innerHTML='<div class="xuan-local-empty">目前沒有可用的今日預報時段；已收到所在地鄉鎮，但官方資料尚未提供今日時段</div>';$('xuan-today-source').textContent='資料來源：中央氣象署官方鄉鎮預報｜今日時段未提供';return;}
     const now=Date.now(),upcoming=slots.filter(x=>Date.parse(x.time)>=now-3600000),shown=(upcoming.length?upcoming:slots).slice(0,6);
     track.innerHTML=shown.map(x=>{const icon=/雷|雨/.test(x.weather||'')?'🌧️':/陰|雲/.test(x.weather||'')?'☁️':'🌤️';return '<div class="xuan-today-slot"><time>'+esc(clock(x.time))+'</time><span>'+icon+'</span><b>'+(x.temperature===null||x.temperature===undefined?'--':esc(x.temperature)+'°')+'</b><small>降雨 '+(x.rain===null||x.rain===undefined?'--':esc(x.rain)+'%')+'</small></div>';}).join('');
     $('xuan-today-source').textContent='資料來源：中央氣象署官方鄉鎮預報｜'+(location.county?location.county+'・':'')+location.name+'｜今日時段依官方發布資料呈現';
