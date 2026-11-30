@@ -723,7 +723,7 @@ body:not(.light) .xuan-alert-panel,body:not(.light) .xuan-favorite-panel,body:no
 body:not(.light) .xuan-alert-stat,body:not(.light) .xuan-fav-field select{background:#172b44;border-color:#2b4360;color:#e7f0fb}
 body:not(.light) .xuan-alert-stat strong,body:not(.light) .xuan-alert-item b,body:not(.light) .xuan-fav-card h3,body:not(.light) .xuan-fav-weather strong{color:#e7f0fb}
 body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#172b44;border-color:#2b4360}
-@media(max-width:600px){#xuan-alert-map{height:290px;min-height:250px}.xuan-alert-panel,.xuan-favorite-panel{padding:12px}.xuan-alert-list,.xuan-fav-grid{grid-template-columns:1fr}.xuan-fav-controls{grid-template-columns:1fr 1fr}.xuan-fav-add{grid-column:1/-1}.xuan-alert-stat{padding:9px}.xuan-alert-stat strong{font-size:19px}}
+@media(max-width:600px){#xuan-alert-map{height:290px;min-height:250px}.xuan-alert-panel,.xuan-favorite-panel{padding:12px}.xuan-alert-list{grid-template-columns:1fr}.xuan-fav-grid{grid-auto-flow:column;grid-auto-columns:minmax(230px,82%);grid-template-columns:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:7px}.xuan-fav-card,.xuan-fav-empty{scroll-snap-align:start}.xuan-fav-controls{grid-template-columns:1fr 1fr}.xuan-fav-add{grid-column:1/-1}.xuan-alert-stat{padding:9px}.xuan-alert-stat strong{font-size:19px}}
 </style>
 
 </head>
@@ -769,6 +769,23 @@ body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#17
 ===================================== -->
 
 <main class="wrap" id="overview">
+
+  <!-- 首頁最上方：多地點天氣收藏 -->
+  <!-- 多地點天氣收藏：獨立卡片，不與所在地天氣混在一起 -->
+  <section class="xuan-favorite-section" id="xuan-weather-favorites" aria-label="多地點天氣收藏">
+    <div class="xuan-feature-heading"><div><span class="xuan-kicker">MY SAVED WEATHER LOCATIONS</span><h2>📍 多地點天氣收藏</h2><p>收藏住家、公司或常去地點，快速比較各地預報</p></div><span class="xuan-live-pill"><i></i> 本機保存</span></div>
+    <div class="xuan-favorite-panel">
+      <div class="xuan-fav-controls">
+        <div class="xuan-fav-field"><label for="xuan-fav-county">選擇縣市</label><select id="xuan-fav-county"><option value="">等待預報資料</option></select></div>
+        <div class="xuan-fav-field"><label for="xuan-fav-town">選擇鄉鎮市區</label><select id="xuan-fav-town"><option value="">請先選擇縣市</option></select></div>
+        <button type="button" class="xuan-fav-add" id="xuan-fav-add">＋ 加入收藏</button>
+      </div>
+      <div id="xuan-fav-grid" class="xuan-fav-grid"><div class="xuan-fav-empty">選擇縣市與鄉鎮後，按「加入收藏」即可建立自己的天氣清單</div></div>
+      <div class="xuan-source-note" id="xuan-fav-meta">預報來源：中央氣象署官方鄉鎮預報｜收藏資料只儲存在目前裝置的瀏覽器</div>
+    </div>
+  </section>
+
+
 
   <!-- 首頁第一區：氣象功能中心 -->
   <!-- Xuan Weather 功能入口：依監測任務分區，不將所有模組堆在首頁 -->
@@ -1006,20 +1023,6 @@ body:not(.light) .xuan-alert-item,body:not(.light) .xuan-fav-card{background:#17
       <div class="xuan-alert-legend"><span><i class="xuan-alert-dot"></i> 有效警特報縣市</span><span>地圖標記為縣市代表位置，非警戒區域邊界</span></div>
       <div id="xuan-alert-list" class="xuan-alert-list"><div class="xuan-fav-empty">正在載入中央氣象署警特報資料…</div></div>
       <div class="xuan-source-note" id="xuan-alert-source">資料來源：中央氣象署 W-C0033-001｜等待資料同步</div>
-    </div>
-  </section>
-
-  <!-- 多地點天氣收藏：獨立卡片，不與所在地天氣混在一起 -->
-  <section class="xuan-favorite-section" id="xuan-weather-favorites" aria-label="多地點天氣收藏">
-    <div class="xuan-feature-heading"><div><span class="xuan-kicker">MY SAVED WEATHER LOCATIONS</span><h2>📍 多地點天氣收藏</h2><p>收藏住家、公司或常去地點，快速比較各地預報</p></div><span class="xuan-live-pill"><i></i> 本機保存</span></div>
-    <div class="xuan-favorite-panel">
-      <div class="xuan-fav-controls">
-        <div class="xuan-fav-field"><label for="xuan-fav-county">選擇縣市</label><select id="xuan-fav-county"><option value="">等待預報資料</option></select></div>
-        <div class="xuan-fav-field"><label for="xuan-fav-town">選擇鄉鎮市區</label><select id="xuan-fav-town"><option value="">請先選擇縣市</option></select></div>
-        <button type="button" class="xuan-fav-add" id="xuan-fav-add">＋ 加入收藏</button>
-      </div>
-      <div id="xuan-fav-grid" class="xuan-fav-grid"><div class="xuan-fav-empty">選擇縣市與鄉鎮後，按「加入收藏」即可建立自己的天氣清單</div></div>
-      <div class="xuan-source-note" id="xuan-fav-meta">預報來源：中央氣象署官方鄉鎮預報｜收藏資料只儲存在目前裝置的瀏覽器</div>
     </div>
   </section>
 
