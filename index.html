@@ -2063,16 +2063,14 @@ function locateUser() {
   }
 
   locating = true;
-  button.disabled = true;
-  button.textContent = '正在定位…';
+  if (button) { button.disabled = true; button.textContent = '正在定位…'; }
   status.textContent = '請允許 Safari 使用你的位置';
   status.dataset.state = 'pending';
 
   navigator.geolocation.getCurrentPosition(
     position => {
       locating = false;
-      button.disabled = false;
-      button.textContent = '重新定位';
+      if (button) { button.disabled = false; button.textContent = '重新定位'; }
 
       gpsPosition = {
         lat:position.coords.latitude,
@@ -2132,8 +2130,7 @@ function locateUser() {
 
     error => {
       locating = false;
-      button.disabled = false;
-      button.textContent = '重新定位';
+      if (button) { button.disabled = false; button.textContent = '重新定位'; }
 
       const messages = {
         1:'定位權限遭拒絕，請允許 Safari 使用位置',
