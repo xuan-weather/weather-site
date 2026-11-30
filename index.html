@@ -2315,7 +2315,7 @@ startWeather();
         time:String(airValue(row,'publishtime','PublishTime','ImportDate')).trim()
       };
     }).filter(r=>r.name && r.aqi!==null);
-    airUpdatedAt=raw.updatedAt || records.map(r=>airValue(r,'publishtime','PublishTime')).filter(Boolean).sort().at(-1) || '';
+    airUpdatedAt=records.map(r=>airValue(r,'publishtime','PublishTime')).filter(Boolean).sort().at(-1) || raw.updatedAt || '';
     const values=airRows.map(r=>r.aqi);
     text('xuan-air-count',values.length.toLocaleString('zh-TW')+' 站');
     text('xuan-air-average',values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length):'--');
