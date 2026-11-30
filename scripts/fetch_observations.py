@@ -93,7 +93,28 @@ def fetch_dataset(dataset_id):
         print(f"{dataset_id} 等待 {delay} 秒後重試", flush=True)
         time.sleep(delay)
 
-    raise RuntimeError(f"{dataset_id} 重試次數已用盡")
+    # API 多次逾時時，優先沿用 repository 內最近一次有效快取，
+    # 避免單一資料集故障讓其他可用觀測資料全部停止更新。
+    cache_path = Path("data") / f"cwa-{dataset_id}.json"
+    if cache_path.exists():
+        try:
+            cached_payload = json.loads(cache_path.read_text(encoding="utf-8"))
+            cached_stations = get_records(cached_payload, dataset_id)
+            print(
+                f"警告：{dataset_id} 本次 API 無法取得，改用快取資料 "
+                f"({len(cached_stations)} 站；不覆寫原始快取)",
+                flush=True,
+            )
+            return None, cached_stations
+        except (OSError, json.JSONDecodeError, ValueError) as error:
+            print(f"{dataset_id} 快取無效，無法沿用：{error}", flush=True)
+
+    print(
+        f"警告：{dataset_id} 本次抓取失敗且沒有有效快取，"
+        "略過此資料集，繼續其他觀測來源。",
+        flush=True,
+    )
+    return None, []
 
 
 def get_station_id(station):
@@ -209,10 +230,12 @@ def main():
     for dataset_id in DATASETS:
         print(f"開始取得 {dataset_id}")
         payload, stations = fetch_dataset(dataset_id)
-        fetched_payloads[dataset_id] = payload
+        if payload is not None:
+            fetched_payloads[dataset_id] = payload
         dataset_results[dataset_id] = stations
+        status = "最新 API 資料" if payload is not None else "快取／可用資料"
         print(
-            f"{dataset_id} 成功：{len(stations)} 站；"
+            f"{dataset_id} {status}：{len(stations)} 站；"
             f"最新觀測時間：{latest_obs_time(stations)}"
         )
 
@@ -221,10 +244,16 @@ def main():
         raise ValueError("整合後沒有有效測站")
 
     # 1) 保留三份官方原始 JSON，供其他既有前端功能使用。
-    for dataset_id in DATASETS:
+    for dataset_id, payload in fetched_payloads.items():
         output_path = Path("data") / f"cwa-{dataset_id}.json"
-        atomic_write_json(output_path, fetched_payloads[dataset_id])
+        atomic_write_json(output_path, payload)
         print(f"已更新：{output_path}")
+    skipped = [dataset_id for dataset_id in DATASETS if not fetched_payloads.get(dataset_id)]
+    if skipped:
+        print(
+            "部分來源使用快取或略過，未覆寫其原始 JSON：" + ", ".join(skipped),
+            flush=True,
+        )
 
     # 2) 同時更新 app.js 使用的整合格式，避免它繼續讀取舊檔。
     merged_path = Path("data/cwa-observations.json")
