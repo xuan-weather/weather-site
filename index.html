@@ -1783,10 +1783,12 @@ function initMap() {
   // Leaflet 右下角控制項依加入順序排列；縮放最後加入，顯示在全螢幕按鈕上方。
   L.control.zoom({position:'bottomright'}).addTo(weatherMap);
 
-  // 衛星影像底圖行政區界線：鄉鎮市區淺灰細線、縣市外圍白色粗線。
+  // 行政區界線：標準地圖使用深藍灰縣市線與淺灰藍鄉鎮線；
+  // 衛星影像則切換為白色縣市線與淺灰鄉鎮線。
   // 圖資來源：內政部國土測繪中心開放資料。
   let townshipBoundaryLayer = null;
   let countyBoundaryLayer = null;
+  let countyBoundaryHaloLayer = null;
   let boundaryLoading = false;
   let boundaryLoaded = false;
 
@@ -1794,12 +1796,37 @@ function initMap() {
   boundaryPane.style.zIndex = '350';
   boundaryPane.style.pointerEvents = 'none';
 
-  async function toggleSatelliteBoundaries(show) {
-    if (!show) {
-      if (townshipBoundaryLayer && weatherMap.hasLayer(townshipBoundaryLayer)) weatherMap.removeLayer(townshipBoundaryLayer);
-      if (countyBoundaryLayer && weatherMap.hasLayer(countyBoundaryLayer)) weatherMap.removeLayer(countyBoundaryLayer);
-      return;
+  function applyMapBoundaryStyles(satellite) {
+    if (townshipBoundaryLayer) {
+      townshipBoundaryLayer.setStyle({
+        color: satellite ? '#D5DCE5' : '#D5DDE4',
+        weight: satellite ? 0.85 : 1,
+        opacity: satellite ? 0.92 : 0.96,
+        fill: false,
+        fillOpacity: 0
+      });
     }
+    if (countyBoundaryHaloLayer) {
+      countyBoundaryHaloLayer.setStyle({
+        color: satellite ? '#263746' : '#FFFFFF',
+        weight: satellite ? 5 : 5.2,
+        opacity: satellite ? 0.72 : 0.98,
+        fill: false,
+        fillOpacity: 0
+      });
+    }
+    if (countyBoundaryLayer) {
+      countyBoundaryLayer.setStyle({
+        color: satellite ? '#FFFFFF' : '#536779',
+        weight: satellite ? 2.5 : 2.2,
+        opacity: 1,
+        fill: false,
+        fillOpacity: 0
+      });
+    }
+  }
+
+  async function toggleMapBoundaries(satellite) {
     if (!boundaryLoaded && !boundaryLoading) {
       boundaryLoading = true;
       try {
@@ -1810,12 +1837,37 @@ function initMap() {
         if (!townResponse.ok || !countyResponse.ok) throw new Error('行政區界線圖資載入失敗');
         const [townGeoJson, countyGeoJson] = await Promise.all([townResponse.json(), countyResponse.json()]);
         townshipBoundaryLayer = L.geoJSON(townGeoJson, {
-          pane:'xuanAdminBoundaryPane', interactive:false,
-          style:() => ({color:'#d5dce5',weight:0.75,opacity:0.92,fill:false,fillOpacity:0})
+          pane:'xuanAdminBoundaryPane',
+          interactive:false,
+          style:() => ({
+            color: satellite ? '#D5DCE5' : '#D5DDE4',
+            weight: satellite ? 0.85 : 1,
+            opacity: satellite ? 0.92 : 0.96,
+            fill:false,
+            fillOpacity:0
+          })
+        });
+        countyBoundaryHaloLayer = L.geoJSON(countyGeoJson, {
+          pane:'xuanAdminBoundaryPane',
+          interactive:false,
+          style:() => ({
+            color: satellite ? '#263746' : '#FFFFFF',
+            weight: satellite ? 5 : 5.2,
+            opacity: satellite ? 0.72 : 0.98,
+            fill:false,
+            fillOpacity:0
+          })
         });
         countyBoundaryLayer = L.geoJSON(countyGeoJson, {
-          pane:'xuanAdminBoundaryPane', interactive:false,
-          style:() => ({color:'#ffffff',weight:2.5,opacity:0.98,fill:false,fillOpacity:0})
+          pane:'xuanAdminBoundaryPane',
+          interactive:false,
+          style:() => ({
+            color: satellite ? '#FFFFFF' : '#536779',
+            weight: satellite ? 2.5 : 2.2,
+            opacity:1,
+            fill:false,
+            fillOpacity:0
+          })
         });
         boundaryLoaded = true;
       } catch (error) {
@@ -1824,15 +1876,24 @@ function initMap() {
         boundaryLoading = false;
       }
     }
+
     if (boundaryLoaded) {
-      if (townshipBoundaryLayer && !weatherMap.hasLayer(townshipBoundaryLayer)) townshipBoundaryLayer.addTo(weatherMap);
-      if (countyBoundaryLayer && !weatherMap.hasLayer(countyBoundaryLayer)) countyBoundaryLayer.addTo(weatherMap);
+      applyMapBoundaryStyles(satellite);
+      // 先畫鄉鎮界線，再畫縣市外圍描邊與主線，確保縣市層級最清楚。
+      [townshipBoundaryLayer, countyBoundaryHaloLayer, countyBoundaryLayer].forEach(layer => {
+        if (layer && !weatherMap.hasLayer(layer)) layer.addTo(weatherMap);
+      });
+      countyBoundaryHaloLayer?.bringToFront?.();
+      countyBoundaryLayer?.bringToFront?.();
     }
   }
 
   weatherMap.on('baselayerchange', event => {
-    toggleSatelliteBoundaries(event.layer === esriSatelliteBaseLayer);
+    toggleMapBoundaries(event.layer === esriSatelliteBaseLayer);
   });
+
+  // 預設底圖是標準道路地圖，網站開啟時也要顯示行政區界線。
+  weatherMap.whenReady(() => toggleMapBoundaries(false));
 
   // 右上角懸浮圖例，會依目前選取的地圖圖層同步更新
   const legendControl = L.control({ position:'topleft' });
