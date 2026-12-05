@@ -1725,26 +1725,10 @@ function getMapValue(station) {
 // 官方文件列出 0～38°C、每 2°C 一級；以下 HEX 為依官方圖例視覺取樣的近似值，
 // 並非氣象署公布的原始 RGB 色碼，也不代表官方測站圓點圖專用色碼。
 const CWA_TEMP_COLOR_STOPS = [
-  [0,  '#08798A'],
-  [2,  '#16899A'],
-  [4,  '#2999A9'],
-  [6,  '#48AAB6'],
-  [8,  '#70C0CA'],
-  [10, '#A1DCE0'],
-  [12, '#078F55'],
-  [14, '#149E5C'],
-  [16, '#2EAA61'],
-  [18, '#55B96B'],
-  [20, '#7BC978'],
-  [22, '#A0D985'],
-  [24, '#C1E694'],
-  [26, '#E5EEA0'],
-  [28, '#F6E18A'],
-  [30, '#F5C05D'],
-  [32, '#F49A30'],
-  [34, '#EE4C50'],
-  [36, '#A60026'],
-  [38, '#7D2691']
+  [0,'#1B7A90'],[2,'#3B93A7'],[4,'#5CA9BD'],[6,'#77BFCE'],[8,'#95D4E3'],
+  [10,'#B3E9F7'],[12,'#1D9953'],[14,'#3FA95E'],[16,'#62BA6A'],[18,'#85C976'],
+  [20,'#A7D984'],[22,'#CCE68D'],[24,'#ECEBAF'],[26,'#F5D473'],[28,'#EFB14C'],
+  [30,'#E98C27'],[32,'#F34F45'],[34,'#A90A34'],[36,'#9963B1'],[38,'#6F3389'],[40,'#6F3389']
 ];
 
 function getCwaTemperatureColor(value) {
@@ -1752,7 +1736,7 @@ function getCwaTemperatureColor(value) {
   if (!Number.isFinite(temperature)) return '#8993a3';
 
   // 使用官方圖例的 2°C 分級，不做 RGB 平滑內插。
-  const level = Math.max(0, Math.min(38, Math.round(temperature / 2) * 2));
+  const level = Math.max(0, Math.min(40, Math.round(temperature / 2) * 2));
   const stop = CWA_TEMP_COLOR_STOPS.find(item => item[0] === level);
   return stop ? stop[1] : '#8993a3';
 }
@@ -1763,10 +1747,10 @@ function getColor(value) {
   }
 
   if (mapMetric === 'rain') {
-    if (value >= 20) return '#8438bf';
-    if (value >= 10) return '#2867cf';
-    if (value > 0) return '#35a7d8';
-    return '#78b98b';
+    const stops=[[0,'#BDBDBD'],[1,'#B4F9FB'],[2,'#5FCEF5'],[6,'#48A0F2'],[10,'#3372F5'],[15,'#4FA035'],[20,'#73F555'],[30,'#FEFE60'],[40,'#F9D450'],[50,'#F0A942'],[70,'#E74127'],[90,'#C63520'],[110,'#9C2716'],[130,'#9E2C9E'],[150,'#CB3BCC'],[200,'#EA49F4'],[300,'#F6CBF8']];
+    if(value<=0)return '#BDBDBD';if(value>=300)return '#F6CBF8';
+    for(let i=1;i<stops.length;i++){const [v1,c1]=stops[i-1],[v2,c2]=stops[i];if(value<=v2){const t=(value-v1)/(v2-v1),rgb=x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)),a=rgb(c1),b=rgb(c2);return '#'+a.map((x,j)=>Math.round(x+(b[j]-x)*t).toString(16).padStart(2,'0')).join('').toUpperCase()}}
+    return '#F6CBF8';
   }
 
   if (mapMetric === 'wind' || mapMetric === 'gust') {
