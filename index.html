@@ -1557,8 +1557,10 @@ function ensureMapStyles() {
     .xuan-satellite-map .xuan-township-name{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9)}
     .xuan-floating-legend{min-width:112px;max-width:150px;padding:9px 10px;border:1px solid rgba(255,255,255,.85);border-radius:13px;background:rgba(255,255,255,.93);color:#233247;box-shadow:0 3px 14px rgba(20,40,65,.2);backdrop-filter:blur(8px)}
     .xuan-floating-legend-title{font-size:12px;font-weight:800;margin-bottom:7px}
-    .xuan-floating-legend-bar{height:10px;width:100%;border-radius:8px;margin:5px 0}
-    .xuan-floating-legend-labels{display:flex;justify-content:space-between;gap:4px;font-size:9px;font-weight:700;color:#42536a}
+    .xuan-floating-legend-scale{display:flex;align-items:stretch;justify-content:center;gap:8px;height:220px}
+    .xuan-floating-legend-bar{width:17px;min-width:17px;height:100%;border-radius:5px;margin:0}
+    .xuan-floating-legend-labels{position:relative;display:block;flex:1;min-width:34px;height:100%;font-size:9px;font-weight:700;color:#42536a}
+    .xuan-floating-legend-labels span{position:absolute;left:0;white-space:nowrap;transform:translateY(-50%)}
     .leaflet-control-layers{border:1px solid #c9d9e4!important;border-radius:10px!important;background:rgba(255,255,255,.95)!important;color:#29465c!important}
     @media(max-width:600px){.xuan-map-settings-menu,.xuan-map-metric-menu{width:174px}.xuan-map-settings-trigger{width:40px;height:40px}.xuan-floating-legend{min-width:100px;max-width:125px;padding:8px}.xuan-floating-legend-title{font-size:11px}}
   `;
@@ -1791,16 +1793,16 @@ function getColor(value) {
 function updateMapLegend() {
   const legend=document.getElementById('xuan-floating-legend');if(!legend)return;
   const configs={
-    temperature:{title:'🌡️ 氣溫（°C）',ticks:['0','10','20','30','38°C'],gradient:'linear-gradient(to right,#1B7A90,#3B93A7,#5CA9BD,#77BFCE,#95D4E3,#B3E9F7,#1D9953,#3FA95E,#62BA6A,#85C976,#A7D984,#CCE68D,#ECEBAF,#F5D473,#EFB14C,#E98C27,#F34F45,#A90A34,#9963B1,#6F3389)'},
-    feels:{title:'🌡️ 體感溫度（°C）',ticks:['0','10','20','30','40°C'],gradient:'linear-gradient(to right,#247D91,#42A6B6,#8BD3D8,#35A66F,#A8D982,#F2E68A,#F5B653,#E85B45,#71358E)'},
-    rain:{title:'🌧️ 雨量（mm）',ticks:['0','10','30','70','150','300+'],gradient:'linear-gradient(to right,#BDBDBD,#B4F9FB,#5FCEF5,#3372F5,#4FA035,#73F555,#FEFE60,#F0A942,#E74127,#9C2716,#9E2C9E,#EA49F4)'},
-    humidity:{title:'💧 濕度（%）',ticks:['0','20','40','60','80','100'],gradient:'linear-gradient(to right,#D97706,#F59E0B,#FACC15,#84CC16,#22A06B,#1597B5,#2563EB)'},
-    wind:{title:'💨 風速（m/s）',ticks:['0','3','6','10','20+'],gradient:'linear-gradient(to right,#55a987,#3289c9,#e18b35,#983db5)'},
-    gust:{title:'🌬️ 陣風（m/s）',ticks:['0','3','6','10','30+'],gradient:'linear-gradient(to right,#55a987,#3289c9,#e18b35,#983db5)'},
-    aqi:{title:'😷 空氣 AQI（模式估算）',ticks:['0','20','40','60','80','100+'],gradient:'linear-gradient(to right,#50B86C,#A8D96C,#F3D35C,#F39B45,#E85D4A,#9B2C79)'}
+    temperature:{title:'🌡️ 氣溫（°C）',max:40,ticks:[40,35,30,25,20,15,10,5,0],gradient:'linear-gradient(to top,#1B7A90 0%,#3B93A7 5%,#5CA9BD 10%,#77BFCE 15%,#95D4E3 20%,#B3E9F7 25%,#1D9953 30%,#3FA95E 35%,#62BA6A 40%,#85C976 45%,#A7D984 50%,#CCE68D 55%,#ECEBAF 60%,#F5D473 65%,#EFB14C 70%,#E98C27 75%,#F34F45 80%,#A90A34 85%,#9963B1 90%,#6F3389 100%)'},
+    feels:{title:'🌡️ 體感溫度（°C）',max:40,ticks:[40,35,30,25,20,15,10,5,0],gradient:'linear-gradient(to top,#247D91,#42A6B6,#8BD3D8,#35A66F,#A8D982,#F2E68A,#F5B653,#E85B45,#71358E)'},
+    rain:{title:'🌧️ 雨量（mm）',max:300,ticks:[300,200,150,100,70,50,30,20,10,0],gradient:'linear-gradient(to top,#BDBDBD,#B4F9FB,#5FCEF5,#48A0F2,#3372F5,#4FA035,#73F555,#FEFE60,#F9D450,#F0A942,#E74127,#C63520,#9C2716,#9E2C9E,#CB3BCC,#EA49F4,#F6CBF8)'},
+    humidity:{title:'💧 濕度（%）',max:100,ticks:[100,90,80,70,60,50,40,30,20,10,0],gradient:'linear-gradient(to top,#D97706,#F59E0B,#FACC15,#84CC16,#22A06B,#1597B5,#2563EB)'},
+    wind:{title:'💨 風速（m/s）',max:20,ticks:[20,15,10,5,0],gradient:'linear-gradient(to top,#983db5,#e18b35,#3289c9,#55a987)'},
+    gust:{title:'🌬️ 陣風（m/s）',max:30,ticks:[30,25,20,15,10,5,0],gradient:'linear-gradient(to top,#983db5,#e18b35,#3289c9,#55a987)'},
+    aqi:{title:'😷 空氣 AQI（模式估算）',max:150,ticks:[150,125,100,75,50,25,0],gradient:'linear-gradient(to top,#9B2C79,#E85D4A,#F39B45,#F3D35C,#A8D96C,#50B86C)'}
   };
   const cfg=configs[mapMetric]||configs.temperature;
-  legend.innerHTML='<div class="xuan-floating-legend-title">'+cfg.title+'</div><div class="xuan-floating-legend-bar" style="background:'+cfg.gradient+'"></div><div class="xuan-floating-legend-labels">'+cfg.ticks.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+  legend.innerHTML='<div class="xuan-floating-legend-title">'+cfg.title+'</div><div class="xuan-floating-legend-scale"><div class="xuan-floating-legend-bar" style="background:'+cfg.gradient+'"></div><div class="xuan-floating-legend-labels">'+cfg.ticks.map(v=>'<span style="top:'+((cfg.max-v)/cfg.max*100).toFixed(2)+'%">'+v+'</span>').join('')+'</div></div>';
 }
 
 /* 初始化地圖 */
