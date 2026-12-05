@@ -1787,30 +1787,22 @@ function updateMapLegend() {
 function initMap() {
   if (!window.L || weatherMap) return;
 
+  // 地圖初始化設定沿用第一個網站 index.html 412 的 Leaflet 設定。
   weatherMap = L.map('xuan-map', {
+    zoomControl:false,
     scrollWheelZoom:true,
-    // 更細緻的縮放級距，減少每次縮放的跳動感。
-    zoomSnap:0.1,
-    zoomDelta:0.1,
-    // 滾輪縮放放慢並降低事件密度，讓連續縮放更平順。
-    wheelPxPerZoomLevel:100,
-    wheelDebounceTime:40,
-    // 明確啟用 Leaflet 縮放與圖磚淡入動畫。
-    zoomAnimation:true,
-    zoomAnimationThreshold:4,
-    fadeAnimation:true,
-    markerZoomAnimation:true,
+    zoomSnap:0.25,
+    zoomDelta:0.25,
     preferCanvas:true,
-    attributionControl:false,
-    zoomControl:false
-  }).setView([23.7,120.9],7);
+    attributionControl:false
+  }).setView([23.7,120.9],8);
 
   // 保留原本 OpenStreetMap 作為預設底圖，另提供 CartoDB 淺色簡約底圖切換。
   const osmBaseLayer = L.tileLayer(
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
       maxZoom:18,
-      attribution:'&copy; OpenStreetMap contributors'
+      attribution:''
     }
   );
 
@@ -1820,11 +1812,22 @@ function initMap() {
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     {
       maxZoom:19,
-      attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+      attribution:''
     }
   );
 
-  // 預設仍使用原本 OpenStreetMap；切換淺色底圖時不影響測站資料圖層。
+  // 圖層順序與第一個網站一致：鄉鎮名稱 640、測站名稱 650、測站圓點 660。
+  const townshipLabelsPane = weatherMap.createPane('townshipLabelsPane');
+  townshipLabelsPane.style.zIndex = '640';
+  townshipLabelsPane.style.pointerEvents = 'none';
+  const stationLabelsPane = weatherMap.createPane('stationLabelsPane');
+  stationLabelsPane.style.zIndex = '650';
+  stationLabelsPane.style.pointerEvents = 'none';
+  const stationDotsPane = weatherMap.createPane('stationDotsPane');
+  stationDotsPane.style.zIndex = '660';
+  stationDotsPane.style.pointerEvents = 'auto';
+
+  // 預設仍使用第一個網站的標準 OpenStreetMap 底圖。
   osmBaseLayer.addTo(weatherMap);
 
   L.control.layers(
