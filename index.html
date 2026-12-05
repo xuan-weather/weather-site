@@ -2092,7 +2092,7 @@ function drawMarkers() {
     const value = getMapValue(station);
     const color = getColor(value);
     const selected = station.id === selectedId;
-    const fixedRadius = selected ? 8 : 5;
+    const fixedRadius = 6.5;
 
     // Leaflet CircleMarker 的 radius 單位為 CSS pixels，固定大小不隨地圖比例縮放。
     // 直接顯示單一測站圓點，不使用數字圖示或群聚圖示。
