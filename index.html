@@ -1539,13 +1539,15 @@ function ensureMapStyles() {
 
   style.textContent += `
     .xuan-map-settings-control{position:relative;margin:10px 10px 0 0}
-    .xuan-map-settings-trigger{width:42px;height:42px;border:1px solid #b8d0df;border-radius:13px;background:rgba(255,255,255,.96);color:#244d68;font-size:22px;font-weight:800;box-shadow:0 4px 14px #17354a22;backdrop-filter:blur(10px)}
-    .xuan-map-settings-menu{display:none;position:absolute;right:0;top:49px;width:190px;max-width:calc(100vw - 28px);padding:9px;border:1px solid #c9d9e4;border-radius:13px;background:rgba(255,255,255,.97);box-shadow:0 8px 24px #18344a30;z-index:1000;color:#244057}
-    .xuan-map-settings-control.open .xuan-map-settings-menu{display:grid;gap:4px}
-    .xuan-map-settings-menu b{font-size:11px;padding:5px 7px;color:#58758b}
-    .xuan-map-settings-menu button{border:1px solid transparent;border-radius:8px;background:transparent;color:#2b465d;text-align:left;padding:8px 9px;font-size:11px}
-    .xuan-map-settings-menu button.active{background:#e5f2f8;border-color:#a8cbdc;color:#145b7a;font-weight:800}
-    .xuan-map-settings-menu hr{width:100%;border:0;border-top:1px solid #dce6ed;margin:4px 0}
+    .xuan-map-control-row{display:flex;gap:6px;align-items:center}
+    .xuan-map-control-row button{height:42px;border:1px solid #b8d0df;border-radius:13px;background:rgba(255,255,255,.96);color:#244d68;font-size:19px;font-weight:800;box-shadow:0 4px 14px #17354a22;backdrop-filter:blur(10px);padding:0 10px}
+    .xuan-map-control-row .xuan-map-settings-trigger,.xuan-map-control-row .xuan-map-layers-trigger{width:42px;padding:0}
+    .xuan-map-control-row .xuan-map-metric-trigger{font-size:11px;min-width:95px}
+    .xuan-map-settings-menu,.xuan-map-metric-menu{display:none;position:absolute;right:0;top:49px;width:190px;max-width:calc(100vw - 28px);padding:9px;border:1px solid #c9d9e4;border-radius:13px;background:rgba(255,255,255,.97);box-shadow:0 8px 24px #18344a30;z-index:1000;color:#244057}
+    .xuan-map-settings-control.base-open .xuan-map-settings-menu,.xuan-map-settings-control.metric-open .xuan-map-metric-menu{display:grid;gap:4px}
+    .xuan-map-settings-menu b,.xuan-map-metric-menu b{font-size:11px;padding:5px 7px;color:#58758b}
+    .xuan-map-settings-menu button,.xuan-map-metric-menu button{border:1px solid transparent;border-radius:8px;background:transparent;color:#2b465d;text-align:left;padding:8px 9px;font-size:11px}
+    .xuan-map-settings-menu button.active,.xuan-map-metric-menu button.active{background:#e5f2f8;border-color:#a8cbdc;color:#145b7a;font-weight:800}
     .xuan-current-basemap{font-size:9px;color:#71889a;padding:3px 7px}
     .xuan-white-boundary-map{background:#eaf3f8!important}
     .xuan-white-boundary-map .leaflet-tile-pane{display:none!important}
@@ -1558,7 +1560,7 @@ function ensureMapStyles() {
     .xuan-floating-legend-bar{height:10px;width:100%;border-radius:8px;margin:5px 0}
     .xuan-floating-legend-labels{display:flex;justify-content:space-between;gap:4px;font-size:9px;font-weight:700;color:#42536a}
     .leaflet-control-layers{border:1px solid #c9d9e4!important;border-radius:10px!important;background:rgba(255,255,255,.95)!important;color:#29465c!important}
-    @media(max-width:600px){.xuan-map-settings-menu{width:174px}.xuan-map-settings-trigger{width:40px;height:40px}.xuan-floating-legend{min-width:100px;max-width:125px;padding:8px}.xuan-floating-legend-title{font-size:11px}}
+    @media(max-width:600px){.xuan-map-settings-menu,.xuan-map-metric-menu{width:174px}.xuan-map-settings-trigger{width:40px;height:40px}.xuan-floating-legend{min-width:100px;max-width:125px;padding:8px}.xuan-floating-legend-title{font-size:11px}}
   `;
   document.head.appendChild(style);
 }
@@ -1779,6 +1781,10 @@ function getColor(value) {
     if(value<=20)return '#50B86C';if(value<=40)return '#A8D96C';if(value<=60)return '#F3D35C';
     if(value<=80)return '#F39B45';if(value<=100)return '#E85D4A';return '#9B2C79';
   }
+  if(mapMetric==='feels'){
+    if(value<10)return '#247D91';if(value<15)return '#42A6B6';if(value<20)return '#35A66F';
+    if(value<25)return '#A8D982';if(value<30)return '#F2E68A';if(value<35)return '#F5B653';return '#E85B45';
+  }
   return getCwaTemperatureColor(value);
 }
 /* 更新地圖右上角懸浮圖例 */
@@ -1927,11 +1933,15 @@ function xuanAddMapControls() {
   const control=L.control({position:'topright'});
   control.onAdd=function(){
     const root=L.DomUtil.create('div','xuan-map-settings-control');
-    root.innerHTML='<button type="button" class="xuan-map-settings-trigger" aria-label="地圖設定" title="地圖設定">☷</button><div class="xuan-map-settings-menu"><b>底圖樣式</b><button data-xuan-basemap="標準地圖">標準地圖</button><button data-xuan-basemap="行政區界線">行政區界線白地圖</button><button data-xuan-basemap="衛星影像">衛星影像</button><div class="xuan-current-basemap"></div><hr><b>觀測圖層</b><button data-xuan-metric="temperature">🌡️ 氣溫</button><button data-xuan-metric="rain">🌧️ 雨量</button><button data-xuan-metric="feels">🌡️ 體感溫度</button><button data-xuan-metric="humidity">💧 濕度</button><button data-xuan-metric="wind">💨 風速</button><button data-xuan-metric="gust">🌬️ 陣風</button></div>';
+    root.innerHTML='<div class="xuan-map-control-row"><button type="button" class="xuan-map-settings-trigger" aria-label="地圖設定" title="地圖設定">☷</button><button type="button" class="xuan-map-layers-trigger" aria-label="底圖圖層" title="選擇底圖">▱</button><button type="button" class="xuan-map-metric-trigger" aria-label="觀測項目" title="切換觀測項目">🌡️ 氣溫⌄</button></div><div class="xuan-map-settings-menu"><b>地圖底圖</b><button data-xuan-basemap="標準地圖">標準地圖</button><button data-xuan-basemap="行政區界線">行政區界線白地圖</button><button data-xuan-basemap="衛星影像">衛星影像</button><div class="xuan-current-basemap"></div></div><div class="xuan-map-metric-menu"><b>選擇地圖觀測項目</b><button data-xuan-metric="temperature">🌡️ 氣溫</button><button data-xuan-metric="rain">🌧️ 雨量</button><button data-xuan-metric="feels">🌡️ 體感溫度</button><button data-xuan-metric="humidity">💧 濕度</button><button data-xuan-metric="wind">💨 風速</button><button data-xuan-metric="gust">🌬️ 陣風</button><button data-xuan-metric="aqi">😷 空氣 AQI</button></div>';
     L.DomEvent.disableClickPropagation(root);
-    root.querySelector('.xuan-map-settings-trigger').addEventListener('click',()=>root.classList.toggle('open'));
-    root.querySelectorAll('[data-xuan-basemap]').forEach(b=>b.addEventListener('click',()=>{xuanSetBasemap(b.dataset.xuanBasemap);root.classList.remove('open')}));
-    root.querySelectorAll('[data-xuan-metric]').forEach(b=>b.addEventListener('click',()=>{mapMetric=b.dataset.xuanMetric;updateMapLegend();drawMarkers();xuanUpdateMetricButtons();root.classList.remove('open')}));
+    const baseMenu=root.querySelector('.xuan-map-settings-menu'),metricMenu=root.querySelector('.xuan-map-metric-menu');
+    const openBase=()=>{root.classList.toggle('base-open');root.classList.remove('metric-open')};
+    root.querySelector('.xuan-map-settings-trigger').addEventListener('click',openBase);
+    root.querySelector('.xuan-map-layers-trigger').addEventListener('click',openBase);
+    root.querySelector('.xuan-map-metric-trigger').addEventListener('click',()=>{root.classList.toggle('metric-open');root.classList.remove('base-open')});
+    root.querySelectorAll('[data-xuan-basemap]').forEach(b=>b.addEventListener('click',()=>{xuanSetBasemap(b.dataset.xuanBasemap);root.classList.remove('base-open')}));
+    root.querySelectorAll('[data-xuan-metric]').forEach(b=>b.addEventListener('click',()=>{mapMetric=b.dataset.xuanMetric;updateMapLegend();xuanUpdateMetricButtons();root.classList.remove('metric-open');if(mapMetric==='aqi')loadXuanStationAqi().then(drawMarkers);else drawMarkers()}));
     return root;
   };
   control.addTo(weatherMap);xuanUpdateBasemapControl();xuanUpdateMetricButtons();
@@ -1939,6 +1949,8 @@ function xuanAddMapControls() {
 function xuanUpdateMetricButtons() {
   document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('active',b.dataset.map===mapMetric));
   document.querySelectorAll('[data-xuan-metric]').forEach(b=>b.classList.toggle('active',b.dataset.xuanMetric===mapMetric));
+  const trigger=document.querySelector('.xuan-map-metric-trigger');
+  if(trigger){const names={temperature:'🌡️ 氣溫',rain:'🌧️ 雨量',feels:'🌡️ 體感',humidity:'💧 濕度',wind:'💨 風速',gust:'🌬️ 陣風',aqi:'😷 AQI'};trigger.textContent=(names[mapMetric]||'🌡️ 氣溫')+'⌄'}
 }
 
 function initMap() {
