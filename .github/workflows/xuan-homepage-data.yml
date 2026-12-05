@@ -132,38 +132,35 @@ jobs:
           print("Fetched CWA datasets:",selected_dataset,"groups:",len(combined_groups),"townships:",township_total)
           PY
       - name: Commit refreshed JSON
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cwa-forecast-24h.json
+          cp data/cwa-forecast-24h.json "$RUNNER_TEMP/cwa-forecast-24h.json"
 
-          if git diff --cached --quiet; then
-            echo "No data changes."
-            exit 0
-          fi
-
-          git commit -m "chore: refresh air quality and 24h forecast data"
-
-          # Sync with remote updates before pushing. Retry if another workflow
-          # pushes to main between fetch/rebase and push.
-          for attempt in 1 2 3; do
-            echo "Push attempt ${attempt}/3"
+          for attempt in 1 2 3 4 5; do
+            echo "Push attempt ${attempt}/5"
             git fetch origin main
+            git reset --hard origin/main
+            cp "$RUNNER_TEMP/cwa-forecast-24h.json" data/cwa-forecast-24h.json
+            git add data/cwa-forecast-24h.json
 
-            if ! git rebase origin/main; then
-              echo "::error::Rebase conflict while syncing with origin/main."
-              git rebase --abort || true
-              exit 1
+            if git diff --cached --quiet; then
+              echo "No data changes."
+              exit 0
             fi
+
+            git commit -m "chore: refresh air quality and 24h forecast data"
 
             if git push origin HEAD:main; then
               echo "Push succeeded."
               exit 0
             fi
 
-            echo "Push was rejected; retrying after fetching the latest main."
+            echo "Push rejected; retrying with latest main."
             sleep $((attempt * 5))
           done
 
-          echo "::error::Unable to push after 3 attempts."
+          echo "::error::Unable to push refreshed JSON after 5 attempts."
           exit 1
