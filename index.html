@@ -1537,6 +1537,29 @@ function ensureMapStyles() {
     }
   `;
 
+  style.textContent += `
+    .xuan-map-settings-control{position:relative;margin:10px 10px 0 0}
+    .xuan-map-settings-trigger{width:42px;height:42px;border:1px solid #b8d0df;border-radius:13px;background:rgba(255,255,255,.96);color:#244d68;font-size:22px;font-weight:800;box-shadow:0 4px 14px #17354a22;backdrop-filter:blur(10px)}
+    .xuan-map-settings-menu{display:none;position:absolute;right:0;top:49px;width:190px;max-width:calc(100vw - 28px);padding:9px;border:1px solid #c9d9e4;border-radius:13px;background:rgba(255,255,255,.97);box-shadow:0 8px 24px #18344a30;z-index:1000;color:#244057}
+    .xuan-map-settings-control.open .xuan-map-settings-menu{display:grid;gap:4px}
+    .xuan-map-settings-menu b{font-size:11px;padding:5px 7px;color:#58758b}
+    .xuan-map-settings-menu button{border:1px solid transparent;border-radius:8px;background:transparent;color:#2b465d;text-align:left;padding:8px 9px;font-size:11px}
+    .xuan-map-settings-menu button.active{background:#e5f2f8;border-color:#a8cbdc;color:#145b7a;font-weight:800}
+    .xuan-map-settings-menu hr{width:100%;border:0;border-top:1px solid #dce6ed;margin:4px 0}
+    .xuan-current-basemap{font-size:9px;color:#71889a;padding:3px 7px}
+    .xuan-white-boundary-map{background:#eaf3f8!important}
+    .xuan-white-boundary-map .leaflet-tile-pane{display:none!important}
+    .xuan-white-boundary-map .leaflet-map-pane{background:#eaf3f8!important}
+    .xuan-satellite-map{background:#102b3b!important}
+    .xuan-township-name{display:inline-block;color:#193246;font:600 9px 'Noto Sans TC',sans-serif;white-space:nowrap;text-shadow:0 1px 2px rgba(255,255,255,.9)}
+    .xuan-satellite-map .xuan-township-name{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+    .xuan-floating-legend{min-width:112px;max-width:150px;padding:9px 10px;border:1px solid rgba(255,255,255,.85);border-radius:13px;background:rgba(255,255,255,.93);color:#233247;box-shadow:0 3px 14px rgba(20,40,65,.2);backdrop-filter:blur(8px)}
+    .xuan-floating-legend-title{font-size:12px;font-weight:800;margin-bottom:7px}
+    .xuan-floating-legend-bar{height:10px;width:100%;border-radius:8px;margin:5px 0}
+    .xuan-floating-legend-labels{display:flex;justify-content:space-between;gap:4px;font-size:9px;font-weight:700;color:#42536a}
+    .leaflet-control-layers{border:1px solid #c9d9e4!important;border-radius:10px!important;background:rgba(255,255,255,.95)!important;color:#29465c!important}
+    @media(max-width:600px){.xuan-map-settings-menu{width:174px}.xuan-map-settings-trigger{width:40px;height:40px}.xuan-floating-legend{min-width:100px;max-width:125px;padding:8px}.xuan-floating-legend-title{font-size:11px}}
+  `;
   document.head.appendChild(style);
 }
 
@@ -1582,7 +1605,11 @@ function setupMap() {
     <div class="xuan-map-controls">
       <button type="button" data-map="temperature" class="active">🌡️ 氣溫</button>
       <button type="button" data-map="rain">🌧️ 雨量</button>
+      <button type="button" data-map="feels">🌡️ 體感</button>
+      <button type="button" data-map="humidity">💧 濕度</button>
       <button type="button" data-map="wind">💨 風速</button>
+      <button type="button" data-map="gust">🌬️ 陣風</button>
+      <button type="button" data-map="aqi">😷 AQI</button>
     </div>
 
     <div id="xuan-map"></div>
@@ -1593,12 +1620,9 @@ function setupMap() {
     button.addEventListener('click', () => {
       mapMetric = button.dataset.map;
       updateMapLegend();
-
-      area.querySelectorAll('[data-map]').forEach(b => {
-        b.classList.toggle('active', b === button);
-      });
-
-      drawMarkers();
+      xuanUpdateMetricButtons();
+      if (mapMetric === 'aqi') loadXuanStationAqi().then(drawMarkers);
+      else drawMarkers();
     });
   });
 }
@@ -1681,6 +1705,15 @@ async function loadLeaflet() {
 function getMapValue(station) {
   if (mapMetric === 'rain') return station.rain;
   if (mapMetric === 'wind') return station.wind;
+  if (mapMetric === 'gust') return station.gust;
+  if (mapMetric === 'humidity') return station.humidity;
+  if (mapMetric === 'feels') {
+    if (station.temperature===null || station.humidity===null || station.wind===null) return null;
+    const t=station.temperature,rh=station.humidity,wind=station.wind;
+    const vapor=(rh/100)*6.105*Math.exp(17.27*t/(237.7+t));
+    return t+0.33*vapor-0.70*wind-4;
+  }
+  if (mapMetric === 'aqi') return xuanAqiValues.get(station.id) ?? null;
   return station.temperature;
 }
 
@@ -1732,59 +1765,58 @@ function getColor(value) {
     return '#78b98b';
   }
 
-  if (mapMetric === 'wind') {
+  if (mapMetric === 'wind' || mapMetric === 'gust') {
     if (value >= 10) return '#983db5';
     if (value >= 6) return '#e18b35';
     if (value >= 3) return '#3289c9';
     return '#55a987';
   }
-
+  if (mapMetric === 'humidity') {
+    if(value>=90)return '#2563EB';if(value>=75)return '#1597B5';if(value>=60)return '#22A06B';
+    if(value>=40)return '#84CC16';if(value>=20)return '#F59E0B';return '#D97706';
+  }
+  if (mapMetric === 'aqi') {
+    if(value<=20)return '#50B86C';if(value<=40)return '#A8D96C';if(value<=60)return '#F3D35C';
+    if(value<=80)return '#F39B45';if(value<=100)return '#E85D4A';return '#9B2C79';
+  }
   return getCwaTemperatureColor(value);
 }
 /* 更新地圖右上角懸浮圖例 */
 function updateMapLegend() {
-  const legend = document.getElementById('xuan-floating-legend');
-  if (!legend) return;
-
-  if (mapMetric === 'rain') {
-    legend.innerHTML = `
-      <div class="xuan-floating-legend-title">🌧️ 雨量（mm）</div>
-      <div class="xuan-floating-legend-rows">
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#78b98b"></i>無雨／0</div>
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#35a7d8"></i>有雨／0～10</div>
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#2867cf"></i>大雨／10～20</div>
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#8438bf"></i>豪雨／20 以上</div>
-      </div>`;
-  } else if (mapMetric === 'wind') {
-    legend.innerHTML = `
-      <div class="xuan-floating-legend-title">💨 風速（m/s）</div>
-      <div class="xuan-floating-legend-rows">
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#55a987"></i>0～3</div>
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#3289c9"></i>3～6</div>
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#e18b35"></i>6～10</div>
-        <div class="xuan-floating-legend-row"><i class="xuan-floating-legend-swatch" style="background:#983db5"></i>10 以上</div>
-      </div>`;
-  } else {
-    legend.innerHTML = `
-      <div class="xuan-floating-legend-title">🌡️ 氣溫（°C）</div>
-      <div class="xuan-floating-legend-bar" style="background:linear-gradient(to right,
-        #08798A 0%,#08798A 5%,#16899A 5%,#16899A 10%,
-        #2999A9 10%,#2999A9 15%,#48AAB6 15%,#48AAB6 20%,
-        #70C0CA 20%,#70C0CA 25%,#A1DCE0 25%,#A1DCE0 30%,
-        #078F55 30%,#078F55 35%,#149E5C 35%,#149E5C 40%,
-        #2EAA61 40%,#2EAA61 45%,#55B96B 45%,#55B96B 50%,
-        #7BC978 50%,#7BC978 55%,#A0D985 55%,#A0D985 60%,
-        #C1E694 60%,#C1E694 65%,#E5EEA0 65%,#E5EEA0 70%,
-        #F6E18A 70%,#F6E18A 75%,#F5C05D 75%,#F5C05D 80%,
-        #F49A30 80%,#F49A30 85%,#EE4C50 85%,#EE4C50 90%,
-        #A60026 90%,#A60026 95%,#7D2691 95%,#7D2691 100%)"></div>
-      <div class="xuan-floating-legend-labels"><span>0</span><span>10</span><span>20</span><span>30</span><span>38°C</span></div>`;
-  }
+  const legend=document.getElementById('xuan-floating-legend');if(!legend)return;
+  const configs={
+    temperature:{title:'🌡️ 氣溫（°C）',ticks:['0','10','20','30','38°C'],gradient:'linear-gradient(to right,#1B7A90,#3B93A7,#5CA9BD,#77BFCE,#95D4E3,#B3E9F7,#1D9953,#3FA95E,#62BA6A,#85C976,#A7D984,#CCE68D,#ECEBAF,#F5D473,#EFB14C,#E98C27,#F34F45,#A90A34,#9963B1,#6F3389)'},
+    feels:{title:'🌡️ 體感溫度（°C）',ticks:['0','10','20','30','40°C'],gradient:'linear-gradient(to right,#247D91,#42A6B6,#8BD3D8,#35A66F,#A8D982,#F2E68A,#F5B653,#E85B45,#71358E)'},
+    rain:{title:'🌧️ 雨量（mm）',ticks:['0','10','30','70','150','300+'],gradient:'linear-gradient(to right,#BDBDBD,#B4F9FB,#5FCEF5,#3372F5,#4FA035,#73F555,#FEFE60,#F0A942,#E74127,#9C2716,#9E2C9E,#EA49F4)'},
+    humidity:{title:'💧 濕度（%）',ticks:['0','20','40','60','80','100'],gradient:'linear-gradient(to right,#D97706,#F59E0B,#FACC15,#84CC16,#22A06B,#1597B5,#2563EB)'},
+    wind:{title:'💨 風速（m/s）',ticks:['0','3','6','10','20+'],gradient:'linear-gradient(to right,#55a987,#3289c9,#e18b35,#983db5)'},
+    gust:{title:'🌬️ 陣風（m/s）',ticks:['0','3','6','10','30+'],gradient:'linear-gradient(to right,#55a987,#3289c9,#e18b35,#983db5)'},
+    aqi:{title:'😷 空氣 AQI（模式估算）',ticks:['0','20','40','60','80','100+'],gradient:'linear-gradient(to right,#50B86C,#A8D96C,#F3D35C,#F39B45,#E85D4A,#9B2C79)'}
+  };
+  const cfg=configs[mapMetric]||configs.temperature;
+  legend.innerHTML='<div class="xuan-floating-legend-title">'+cfg.title+'</div><div class="xuan-floating-legend-bar" style="background:'+cfg.gradient+'"></div><div class="xuan-floating-legend-labels">'+cfg.ticks.map(x=>'<span>'+x+'</span>').join('')+'</div>';
 }
 
 /* 初始化地圖 */
 
 
+let xuanAqiValues=new Map(),xuanAqiUpdatedAt=0,xuanAqiLoading=null;
+async function loadXuanStationAqi(){
+ if(xuanAqiValues.size&&Date.now()-xuanAqiUpdatedAt<10*60*1000)return;
+ if(xuanAqiLoading)return xuanAqiLoading;
+ xuanAqiLoading=(async()=>{
+  const points=stations.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon)),next=new Map();
+  for(let i=0;i<points.length;i+=25){
+   const batch=points.slice(i,i+25);
+   const url='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+batch.map(s=>s.lat).join(',')+'&longitude='+batch.map(s=>s.lon).join(',')+'&current=european_aqi&domains=cams_global&timezone=Asia%2FTaipei';
+   const response=await fetch(url);if(!response.ok)throw Error('AQI 模式資料 HTTP '+response.status);
+   const data=await response.json(),rows=Array.isArray(data)?data:[data];
+   rows.forEach((row,index)=>{const value=Number(row?.current?.european_aqi);if(Number.isFinite(value)&&batch[index])next.set(batch[index].id,value)});
+  }
+  xuanAqiValues=next;xuanAqiUpdatedAt=Date.now();
+ })().catch(error=>console.warn('[Xuan Weather] AQI 模式資料載入失敗',error)).finally(()=>{xuanAqiLoading=null});
+ return xuanAqiLoading;
+}
 /* 第一個網站地圖功能移植：底圖、行政區界線、地名、圖例與圖層控制 */
 let xuanBasemaps = {};
 let xuanActiveBasemap = '標準地圖';
@@ -1958,9 +1990,8 @@ function initMap() {
   legendControl.onAdd=function(){const node=L.DomUtil.create('div','xuan-floating-legend');node.id='xuan-floating-legend';L.DomEvent.disableClickPropagation(node);L.DomEvent.disableScrollPropagation(node);return node};
   legendControl.addTo(weatherMap);updateMapLegend();
 
-  weatherMap.on('zoomend moveend',()=>{xuanUpdateTownLabels();syncStationLabelVisibility?.()});
+  weatherMap.on('zoomend moveend',xuanUpdateTownLabels);
   setTimeout(()=>weatherMap.invalidateSize({pan:false}),300);
-  loadStations().then(()=>drawMarkers()).catch(error=>console.warn('[Xuan Weather] 測站載入失敗',error));
 }
 
 /* 繪製測站 */
@@ -2010,7 +2041,7 @@ function drawMarkers() {
       }
     );
 
-    const metricUnit = mapMetric === 'rain' ? 'mm' : (mapMetric === 'wind' ? 'm/s' : '°C');
+    const metricUnit = mapMetric === 'rain' ? 'mm' : (mapMetric === 'wind' || mapMetric === 'gust' ? 'm/s' : mapMetric === 'humidity' ? '%' : mapMetric === 'aqi' ? 'AQI' : '°C');
     const metricValue = value === null ? '--' : `${fmt(value,1)} ${metricUnit}`;
     marker.bindTooltip(`
       <span class="xuan-station-label-name">${safe(station.name)}</span>
