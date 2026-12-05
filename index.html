@@ -1784,289 +1784,183 @@ function updateMapLegend() {
 
 /* 初始化地圖 */
 
+
+/* 第一個網站地圖功能移植：底圖、行政區界線、地名、圖例與圖層控制 */
+let xuanBasemaps = {};
+let xuanActiveBasemap = '標準地圖';
+let xuanTownshipLayer = null, xuanCountyLayer = null, xuanWorldLayer = null;
+let xuanCountyHaloLayer = null, xuanTownshipLabels = [], xuanGeoLabels = null;
+let xuanTownGeoPromise = null, xuanCountyGeoPromise = null, xuanWorldGeoPromise = null;
+let xuanBoundaryLoading = false;
+const XUAN_TOWNSHIP_GEO = 'https://geo.maderaojen.me/datasets/tw-townships/releases/v1/2026-07-04.1/data.geojson';
+const XUAN_COUNTY_GEO = 'https://geo.maderaojen.me/datasets/tw-counties/releases/v1/2026-08-07.1/data.geojson';
+const XUAN_WORLD_GEO = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson';
+
+function xuanTownName(feature) {
+  const p=feature?.properties||{}, keys=Object.keys(p);
+  const k=keys.find(x=>/^(TOWNNAME|TOWN_NAM|TOWN_N|TOWN|NAME)$/i.test(x))||keys.find(x=>/town.*name|name.*town/i.test(x));
+  return String((k&&p[k])||p.name||p.NAME||'行政區');
+}
+function xuanClearTownLabels() {
+  xuanTownshipLabels.forEach(m=>weatherMap.removeLayer(m));
+  xuanTownshipLabels=[];
+}
+function xuanUpdateTownLabels() {
+  if(!weatherMap)return;
+  xuanClearTownLabels();
+  if(xuanActiveBasemap==='標準地圖'||!xuanTownshipLayer||weatherMap.getZoom()<=10)return;
+  const bounds=weatherMap.getBounds(),size=weatherMap.getSize(),occupied=[];
+  xuanTownshipLayer.eachLayer(layer=>{
+    const b=layer.getBounds?.(); if(!b||!bounds.intersects(b))return;
+    const center=weatherMap.latLngToContainerPoint(b.getCenter()),name=xuanTownName(layer.feature);
+    const width=Math.max(38,Math.min(78,name.length*12+12)),height=22;
+    const rect={left:center.x-width/2-3,right:center.x+width/2+3,top:center.y-height/2-3,bottom:center.y+height/2+3};
+    if(rect.left<0||rect.top<0||rect.right>size.x||rect.bottom>size.y)return;
+    if(occupied.some(r=>!(rect.right<=r.left||rect.left>=r.right||rect.bottom<=r.top||rect.top>=r.bottom)))return;
+    occupied.push(rect);
+    const opacity=weatherMap.getZoom()===11?.72:weatherMap.getZoom()<=13?.62:.5;
+    const label=L.marker(b.getCenter(),{pane:'townshipLabelsPane',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<span class="xuan-township-name" style="opacity:'+opacity+'">'+safe(name)+'</span>',iconSize:null,iconAnchor:[0,0]})});
+    label.addTo(weatherMap);xuanTownshipLabels.push(label);
+  });
+}
+function xuanSyncGeoLabels() {
+  if(!weatherMap)return;
+  if(xuanActiveBasemap!=='行政區界線') {
+    if(xuanGeoLabels&&weatherMap.hasLayer(xuanGeoLabels))weatherMap.removeLayer(xuanGeoLabels);
+    return;
+  }
+  if(!xuanGeoLabels) {
+    if(!weatherMap.getPane('xuanGeoLabelsPane'))weatherMap.createPane('xuanGeoLabelsPane');
+    const pane=weatherMap.getPane('xuanGeoLabelsPane');pane.style.zIndex=390;pane.style.pointerEvents='none';
+    xuanGeoLabels=L.layerGroup();
+    const labels=[
+      [24.45,119.05,'臺灣海峽','sea',-32],[27.65,123.05,'東海','sea',0],[19.35,116.55,'南海','sea',0],
+      [22.15,126.35,'菲律賓海','sea',0],[25.2,130.15,'太平洋','sea',0],[20.65,121.2,'巴士海峽','sea',0],
+      [27.15,128.15,'琉球群島','island',0],[30.15,116.65,'中國大陸','country',0],
+      [36.35,127.85,'南韓','country',0],[40.05,127.15,'北韓','country',0],
+      [36.45,137.15,'日本','country',0],[13.45,122.75,'菲律賓','country',0]
+    ];
+    labels.forEach(([lat,lon,label,kind,angle])=>{
+      const sea=kind==='sea',width=sea?112:kind==='island'?128:120;
+      const color=sea?'#66869F':'#526477',weight=sea?500:kind==='island'?650:750;
+      const html='<div style="width:'+width+'px;height:24px;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:2px 5px;font-size:12px;font-weight:'+weight+';font-style:'+(sea?'italic':'normal')+';letter-spacing:1px;color:'+color+';background:transparent;text-shadow:0 1px 2px rgba(255,255,255,.95);transform:'+(angle?'rotate('+angle+'deg)':'none')+'">'+label+'</div>';
+      L.marker([lat,lon],{pane:'xuanGeoLabelsPane',interactive:false,keyboard:false,icon:L.divIcon({className:'xuan-geographic-label',html,iconSize:[width,24],iconAnchor:[width/2,12]})}).addTo(xuanGeoLabels);
+    });
+  }
+  if(!weatherMap.hasLayer(xuanGeoLabels))xuanGeoLabels.addTo(weatherMap);
+}
+async function xuanLoadBoundaries(mode) {
+  if(!weatherMap)return;
+  if(!xuanTownGeoPromise)xuanTownGeoPromise=fetch(XUAN_TOWNSHIP_GEO).then(r=>{if(!r.ok)throw Error('鄉鎮界線圖資載入失敗');return r.json()});
+  if(!xuanCountyGeoPromise)xuanCountyGeoPromise=fetch(XUAN_COUNTY_GEO).then(r=>{if(!r.ok)throw Error('縣市界線圖資載入失敗');return r.json()});
+  if(!xuanWorldGeoPromise)xuanWorldGeoPromise=fetch(XUAN_WORLD_GEO).then(r=>{if(!r.ok)throw Error('全球國界圖資載入失敗');return r.json()});
+  const [town,county,world]=await Promise.all([xuanTownGeoPromise,xuanCountyGeoPromise,xuanWorldGeoPromise]);
+  const satellite=mode==='衛星影像';
+  const pane=(name,z)=>{if(!weatherMap.getPane(name)){const p=weatherMap.createPane(name);p.style.zIndex=String(z);p.style.pointerEvents='none'}};
+  pane('xuanWorldBoundaryPane',340);pane('xuanCountyBoundaryPane',360);pane('xuanAdminBoundaryPane',370);pane('xuanCountyOutlinePane',380);
+  if(!xuanWorldLayer)xuanWorldLayer=L.geoJSON(world,{pane:'xuanWorldBoundaryPane',filter:f=>{const p=f?.properties||{},n=String(p.ADMIN||p.NAME||p.name||p.SOVEREIGNT||'').trim().toLowerCase();return n!=='taiwan'},style:()=>({color:satellite?'#fff':'#A8B8C8',weight:satellite?2.15:1.2,opacity:satellite?.82:1,fillOpacity:0,interactive:false})});
+  if(!xuanTownshipLayer)xuanTownshipLayer=L.geoJSON(town,{pane:'xuanAdminBoundaryPane',style:()=>({color:satellite?'#d9dee3':'#d5dee5',weight:satellite?.75:.8,opacity:satellite?.9:1,fillOpacity:0,interactive:false})});
+  if(!xuanCountyLayer)xuanCountyLayer=L.geoJSON(county,{pane:'xuanCountyBoundaryPane',style:()=>({color:satellite?'#fff':'#52697a',weight:satellite?1.8:2,opacity:1,fillColor:satellite?'#fff':'#fff',fillOpacity:satellite?0:1,interactive:false})});
+  if(!xuanCountyHaloLayer)xuanCountyHaloLayer=L.geoJSON(county,{pane:'xuanCountyOutlinePane',style:()=>({color:satellite?'#263746':'#eaf3f8',weight:satellite?2.4:6,opacity:1,fillOpacity:0,interactive:false})});
+  xuanWorldLayer.setStyle({color:satellite?'#fff':'#A8B8C8',weight:satellite?2.15:1.2,opacity:satellite?.82:1,fillOpacity:0});
+  xuanTownshipLayer.setStyle({color:satellite?'#d9dee3':'#d5dee5',weight:satellite?.75:.8,opacity:satellite?.9:1,fillOpacity:0});
+  xuanCountyLayer.setStyle({color:satellite?'#fff':'#52697a',weight:satellite?1.8:2,opacity:1,fillOpacity:satellite?0:1});
+  xuanCountyHaloLayer.setStyle({color:satellite?'#263746':'#eaf3f8',weight:satellite?2.4:6,opacity:1,fillOpacity:0});
+  [xuanWorldLayer,xuanCountyLayer,xuanTownshipLayer,xuanCountyHaloLayer].forEach(l=>{if(!weatherMap.hasLayer(l))l.addTo(weatherMap)});
+  xuanCountyHaloLayer.bringToFront();xuanCountyLayer.bringToFront();
+}
+async function xuanSetBasemap(name) {
+  if(!weatherMap)return;
+  xuanActiveBasemap=name;
+  Object.values(xuanBasemaps).forEach(l=>{if(weatherMap.hasLayer(l))weatherMap.removeLayer(l)});
+  [xuanWorldLayer,xuanCountyLayer,xuanTownshipLayer,xuanCountyHaloLayer].forEach(l=>{if(l&&weatherMap.hasLayer(l))weatherMap.removeLayer(l)});
+  xuanClearTownLabels();
+  const el=weatherMap.getContainer();el.classList.remove('xuan-white-boundary-map','xuan-satellite-map');
+  if(name==='標準地圖')xuanBasemaps.osm.addTo(weatherMap);
+  if(name==='衛星影像')xuanBasemaps.satellite.addTo(weatherMap);
+  if(name==='行政區界線')el.classList.add('xuan-white-boundary-map');
+  if(name!=='標準地圖') {
+    try { await xuanLoadBoundaries(name); }
+    catch(error){console.warn('[Xuan Weather] 行政區圖資載入失敗',error);if(name==='行政區界線'){xuanBasemaps.osm.addTo(weatherMap);xuanActiveBasemap='標準地圖';}}
+  }
+  if(name==='衛星影像')el.classList.add('xuan-satellite-map');
+  xuanSyncGeoLabels();xuanUpdateTownLabels();xuanUpdateBasemapControl();
+}
+function xuanUpdateBasemapControl() {
+  const root=document.querySelector('.xuan-map-settings-control');if(!root)return;
+  root.querySelectorAll('[data-xuan-basemap]').forEach(b=>b.classList.toggle('active',b.dataset.xuanBasemap===xuanActiveBasemap));
+  const label=root.querySelector('.xuan-current-basemap');if(label)label.textContent=xuanActiveBasemap;
+}
+function xuanAddMapControls() {
+  const control=L.control({position:'topright'});
+  control.onAdd=function(){
+    const root=L.DomUtil.create('div','xuan-map-settings-control');
+    root.innerHTML='<button type="button" class="xuan-map-settings-trigger" aria-label="地圖設定" title="地圖設定">☷</button><div class="xuan-map-settings-menu"><b>底圖樣式</b><button data-xuan-basemap="標準地圖">標準地圖</button><button data-xuan-basemap="行政區界線">行政區界線白地圖</button><button data-xuan-basemap="衛星影像">衛星影像</button><div class="xuan-current-basemap"></div><hr><b>觀測圖層</b><button data-xuan-metric="temperature">🌡️ 氣溫</button><button data-xuan-metric="rain">🌧️ 雨量</button><button data-xuan-metric="feels">🌡️ 體感溫度</button><button data-xuan-metric="humidity">💧 濕度</button><button data-xuan-metric="wind">💨 風速</button><button data-xuan-metric="gust">🌬️ 陣風</button></div>';
+    L.DomEvent.disableClickPropagation(root);
+    root.querySelector('.xuan-map-settings-trigger').addEventListener('click',()=>root.classList.toggle('open'));
+    root.querySelectorAll('[data-xuan-basemap]').forEach(b=>b.addEventListener('click',()=>{xuanSetBasemap(b.dataset.xuanBasemap);root.classList.remove('open')}));
+    root.querySelectorAll('[data-xuan-metric]').forEach(b=>b.addEventListener('click',()=>{mapMetric=b.dataset.xuanMetric;updateMapLegend();drawMarkers();xuanUpdateMetricButtons();root.classList.remove('open')}));
+    return root;
+  };
+  control.addTo(weatherMap);xuanUpdateBasemapControl();xuanUpdateMetricButtons();
+}
+function xuanUpdateMetricButtons() {
+  document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('active',b.dataset.map===mapMetric));
+  document.querySelectorAll('[data-xuan-metric]').forEach(b=>b.classList.toggle('active',b.dataset.xuanMetric===mapMetric));
+}
+
 function initMap() {
   if (!window.L || weatherMap) return;
-
-  // 地圖初始化設定沿用第一個網站 index.html 412 的 Leaflet 設定。
   weatherMap = L.map('xuan-map', {
-    zoomControl:false,
-    scrollWheelZoom:true,
-    zoomSnap:0.25,
-    zoomDelta:0.25,
-    preferCanvas:true,
-    attributionControl:false
+    zoomControl:false, scrollWheelZoom:true, zoomSnap:0.25, zoomDelta:0.25,
+    preferCanvas:true, attributionControl:false
   }).setView([23.7,120.9],8);
 
-  // 保留原本 OpenStreetMap 作為預設底圖，另提供 CartoDB 淺色簡約底圖切換。
-  const osmBaseLayer = L.tileLayer(
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-      maxZoom:18,
-      attribution:''
-    }
-  );
+  xuanBasemaps.osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:''});
+  xuanBasemaps.satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:''});
+  xuanBasemaps.osm.addTo(weatherMap);
 
-  // Esri World Imagery：衛星影像底圖，保留真實地表影像色彩與細節。
-  // 使用公開 ArcGIS 瓦片服務，不使用 CARTO API Key。
-  const esriSatelliteBaseLayer = L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    {
-      maxZoom:19,
-      attribution:''
-    }
-  );
+  const panes=[['townshipLabelsPane',640,'none'],['stationLabelsPane',650,'none'],['stationDotsPane',660,'auto']];
+  panes.forEach(([name,z,pointer])=>{const p=weatherMap.createPane(name);p.style.zIndex=String(z);p.style.pointerEvents=pointer});
+  const boundaryPane=weatherMap.createPane('xuanAdminBoundaryPane');boundaryPane.style.zIndex='370';boundaryPane.style.pointerEvents='none';
+  const worldPane=weatherMap.createPane('xuanWorldBoundaryPane');worldPane.style.zIndex='340';worldPane.style.pointerEvents='none';
+  const countyPane=weatherMap.createPane('xuanCountyBoundaryPane');countyPane.style.zIndex='360';countyPane.style.pointerEvents='none';
+  const outlinePane=weatherMap.createPane('xuanCountyOutlinePane');outlinePane.style.zIndex='380';outlinePane.style.pointerEvents='none';
 
-  // 圖層順序與第一個網站一致：鄉鎮名稱 640、測站名稱 650、測站圓點 660。
-  const townshipLabelsPane = weatherMap.createPane('townshipLabelsPane');
-  townshipLabelsPane.style.zIndex = '640';
-  townshipLabelsPane.style.pointerEvents = 'none';
-  const stationLabelsPane = weatherMap.createPane('stationLabelsPane');
-  stationLabelsPane.style.zIndex = '650';
-  stationLabelsPane.style.pointerEvents = 'none';
-  const stationDotsPane = weatherMap.createPane('stationDotsPane');
-  stationDotsPane.style.zIndex = '660';
-  stationDotsPane.style.pointerEvents = 'auto';
+  stationMarkers=L.layerGroup().addTo(weatherMap);
+  xuanAddMapControls();
 
-  // 預設仍使用第一個網站的標準 OpenStreetMap 底圖。
-  osmBaseLayer.addTo(weatherMap);
-
-  L.control.layers(
-    {
-      '目前底圖（OpenStreetMap）':osmBaseLayer,
-      '衛星影像底圖（Esri）':esriSatelliteBaseLayer
-    },
-    null,
-    {
-      collapsed:true,
-      position:'bottomleft'
-    }
-  ).addTo(weatherMap);
-
-  // 全螢幕控制：支援原生 Fullscreen API；不支援時使用 CSS 全螢幕備援。
-  const fullscreenControl = L.control({position:'bottomright'});
-  fullscreenControl.onAdd = function() {
-    const container = L.DomUtil.create('div','leaflet-bar xuan-fullscreen-control');
-    const button = L.DomUtil.create('a','xuan-fullscreen-button',container);
-    button.href = '#';
-    button.setAttribute('role','button');
-    button.setAttribute('aria-label','開啟全螢幕');
-    button.setAttribute('title','開啟全螢幕');
-    button.textContent = '⛶';
-    L.DomEvent.disableClickPropagation(container);
-    L.DomEvent.on(button,'click',async function(event) {
-      L.DomEvent.preventDefault(event);
-      const mapElement = document.getElementById('xuan-map');
-      try {
-        if (document.fullscreenElement) {
-          await document.exitFullscreen();
-        } else if (mapElement.classList.contains('xuan-map-fullscreen')) {
-          mapElement.classList.remove('xuan-map-fullscreen');
-          document.body.classList.remove('xuan-map-fullscreen-active');
-        } else if (mapElement.requestFullscreen) {
-          await mapElement.requestFullscreen();
-        } else {
-          mapElement.classList.add('xuan-map-fullscreen');
-          document.body.classList.add('xuan-map-fullscreen-active');
-        }
-      } catch (error) {
-        mapElement.classList.toggle('xuan-map-fullscreen');
-        document.body.classList.toggle('xuan-map-fullscreen-active',mapElement.classList.contains('xuan-map-fullscreen'));
-      }
-      const active = Boolean(document.fullscreenElement) || mapElement.classList.contains('xuan-map-fullscreen');
-      button.textContent = active ? '↙' : '⛶';
-      button.setAttribute('aria-label',active ? '退出全螢幕' : '開啟全螢幕');
-      button.setAttribute('title',active ? '退出全螢幕' : '開啟全螢幕');
-      setTimeout(() => weatherMap.invalidateSize(),180);
+  const fullscreenControl=L.control({position:'bottomright'});
+  fullscreenControl.onAdd=function(){
+    const wrap=L.DomUtil.create('div','leaflet-bar xuan-fullscreen-control');
+    const button=L.DomUtil.create('a','xuan-fullscreen-button',wrap);
+    button.href='#';button.setAttribute('role','button');button.setAttribute('aria-label','開啟全螢幕');button.title='開啟全螢幕';button.textContent='⛶';
+    L.DomEvent.disableClickPropagation(wrap);
+    L.DomEvent.on(button,'click',async function(event){
+      L.DomEvent.preventDefault(event);const node=document.getElementById('xuan-map');
+      try{
+        if(document.fullscreenElement)await document.exitFullscreen();
+        else if(node.classList.contains('xuan-map-fullscreen')){node.classList.remove('xuan-map-fullscreen');document.body.classList.remove('xuan-map-fullscreen-active')}
+        else if(node.requestFullscreen)await node.requestFullscreen();
+        else{node.classList.add('xuan-map-fullscreen');document.body.classList.add('xuan-map-fullscreen-active')}
+      }catch(error){node.classList.toggle('xuan-map-fullscreen');document.body.classList.toggle('xuan-map-fullscreen-active',node.classList.contains('xuan-map-fullscreen'))}
+      const active=Boolean(document.fullscreenElement)||node.classList.contains('xuan-map-fullscreen');
+      button.textContent=active?'↙':'⛶';button.title=active?'退出全螢幕':'開啟全螢幕';
+      setTimeout(()=>weatherMap.invalidateSize({pan:false}),180);
     });
-    document.addEventListener('fullscreenchange',() => {
-      const active = Boolean(document.fullscreenElement) || document.getElementById('xuan-map')?.classList.contains('xuan-map-fullscreen');
-      button.textContent = active ? '↙' : '⛶';
-      button.setAttribute('aria-label',active ? '退出全螢幕' : '開啟全螢幕');
-      button.setAttribute('title',active ? '退出全螢幕' : '開啟全螢幕');
-      setTimeout(() => weatherMap.invalidateSize(),180);
-    });
-    return container;
+    document.addEventListener('fullscreenchange',()=>{const node=document.getElementById('xuan-map');const active=Boolean(document.fullscreenElement)||node?.classList.contains('xuan-map-fullscreen');button.textContent=active?'↙':'⛶';button.title=active?'退出全螢幕':'開啟全螢幕';setTimeout(()=>weatherMap.invalidateSize({pan:false}),180)});
+    return wrap;
   };
   fullscreenControl.addTo(weatherMap);
-
-  // Leaflet 右下角控制項依加入順序排列；縮放最後加入，顯示在全螢幕按鈕上方。
   L.control.zoom({position:'bottomright'}).addTo(weatherMap);
 
-  // 行政區界線：標準地圖使用深藍灰縣市線與淺灰藍鄉鎮線；
-  // 衛星影像則切換為白色縣市線與淺灰鄉鎮線。
-  // 圖資來源：內政部國土測繪中心開放資料。
-  let townshipBoundaryLayer = null;
-  let countyBoundaryLayer = null;
-  let countyBoundaryHaloLayer = null;
-  let boundaryLoading = false;
-  let boundaryLoaded = false;
+  const legendControl=L.control({position:'topleft'});
+  legendControl.onAdd=function(){const node=L.DomUtil.create('div','xuan-floating-legend');node.id='xuan-floating-legend';L.DomEvent.disableClickPropagation(node);L.DomEvent.disableScrollPropagation(node);return node};
+  legendControl.addTo(weatherMap);updateMapLegend();
 
-  const boundaryPane = weatherMap.createPane('xuanAdminBoundaryPane');
-  boundaryPane.style.zIndex = '350';
-  boundaryPane.style.pointerEvents = 'none';
-
-  function applyMapBoundaryStyles(satellite) {
-    if (townshipBoundaryLayer) {
-      townshipBoundaryLayer.setStyle({
-        color: satellite ? '#D5DCE5' : '#D5DDE4',
-        weight: satellite ? 0.85 : 1,
-        opacity: satellite ? 0.92 : 0.96,
-        fill: false,
-        fillOpacity: 0
-      });
-    }
-    if (countyBoundaryHaloLayer) {
-      countyBoundaryHaloLayer.setStyle({
-        color: satellite ? '#263746' : '#FFFFFF',
-        weight: satellite ? 5 : 5.2,
-        opacity: satellite ? 0.72 : 0.98,
-        fill: false,
-        fillOpacity: 0
-      });
-    }
-    if (countyBoundaryLayer) {
-      countyBoundaryLayer.setStyle({
-        color: satellite ? '#FFFFFF' : '#536779',
-        weight: satellite ? 2.5 : 2.2,
-        opacity: 1,
-        fill: false,
-        fillOpacity: 0
-      });
-    }
-  }
-
-  async function toggleMapBoundaries(satellite) {
-    if (!boundaryLoaded && !boundaryLoading) {
-      boundaryLoading = true;
-      try {
-        const [townResponse, countyResponse] = await Promise.all([
-          fetch('https://geo.maderaojen.me/datasets/tw-townships/releases/v1/2026-07-04.1/data.geojson'),
-          fetch('https://geo.maderaojen.me/datasets/tw-counties/releases/v1/2026-08-07.1/data.geojson')
-        ]);
-        if (!townResponse.ok || !countyResponse.ok) throw new Error('行政區界線圖資載入失敗');
-        const [townGeoJson, countyGeoJson] = await Promise.all([townResponse.json(), countyResponse.json()]);
-        townshipBoundaryLayer = L.geoJSON(townGeoJson, {
-          pane:'xuanAdminBoundaryPane',
-          interactive:false,
-          style:() => ({
-            color: satellite ? '#D5DCE5' : '#D5DDE4',
-            weight: satellite ? 0.85 : 1,
-            opacity: satellite ? 0.92 : 0.96,
-            fill:false,
-            fillOpacity:0
-          })
-        });
-        countyBoundaryHaloLayer = L.geoJSON(countyGeoJson, {
-          pane:'xuanAdminBoundaryPane',
-          interactive:false,
-          style:() => ({
-            color: satellite ? '#263746' : '#FFFFFF',
-            weight: satellite ? 5 : 5.2,
-            opacity: satellite ? 0.72 : 0.98,
-            fill:false,
-            fillOpacity:0
-          })
-        });
-        countyBoundaryLayer = L.geoJSON(countyGeoJson, {
-          pane:'xuanAdminBoundaryPane',
-          interactive:false,
-          style:() => ({
-            color: satellite ? '#FFFFFF' : '#536779',
-            weight: satellite ? 2.5 : 2.2,
-            opacity:1,
-            fill:false,
-            fillOpacity:0
-          })
-        });
-        boundaryLoaded = true;
-      } catch (error) {
-        console.warn('Xuan Weather 行政區界線載入失敗：', error);
-      } finally {
-        boundaryLoading = false;
-      }
-    }
-
-    if (boundaryLoaded) {
-      applyMapBoundaryStyles(satellite);
-      // 先畫鄉鎮界線，再畫縣市外圍描邊與主線，確保縣市層級最清楚。
-      [townshipBoundaryLayer, countyBoundaryHaloLayer, countyBoundaryLayer].forEach(layer => {
-        if (layer && !weatherMap.hasLayer(layer)) layer.addTo(weatherMap);
-      });
-      countyBoundaryHaloLayer?.bringToFront?.();
-      countyBoundaryLayer?.bringToFront?.();
-    }
-  }
-
-  weatherMap.on('baselayerchange', event => {
-    toggleMapBoundaries(event.layer === esriSatelliteBaseLayer);
-  });
-
-  // 預設底圖是標準道路地圖，網站開啟時也要顯示行政區界線。
-  weatherMap.whenReady(() => toggleMapBoundaries(false));
-
-  // 右上角懸浮圖例，會依目前選取的地圖圖層同步更新
-  const legendControl = L.control({ position:'topleft' });
-  legendControl.onAdd = function() {
-    const container = L.DomUtil.create('div', 'xuan-floating-legend');
-    container.id = 'xuan-floating-legend';
-    L.DomEvent.disableClickPropagation(container);
-    L.DomEvent.disableScrollPropagation(container);    return container;
-  };
-  legendControl.addTo(weatherMap);
-  updateMapLegend();
-
-  // 全臺總覽時先隱藏密集標籤；從初始第 7 級開始，需放大約 4 級至第 11 級才顯示。
-  function syncStationLabelVisibility() {
-    const mapElement = document.getElementById('xuan-map');
-    if (!mapElement) return;
-    const show = weatherMap.getZoom() >= 11;
-    mapElement.classList.toggle('xuan-show-station-labels',show);
-    if (!show) {
-      mapElement.querySelectorAll('.xuan-station-tooltip').forEach(el => el.classList.remove('xuan-label-overlap'));
-      return;
-    }
-    // 等待 Leaflet 完成標籤排版，再逐一避開已顯示標籤的範圍。
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const mapRect = mapElement.getBoundingClientRect();
-      const labels = Array.from(mapElement.querySelectorAll('.xuan-station-tooltip'));
-      labels.forEach(el => el.classList.remove('xuan-label-overlap'));
-      const centerX = mapRect.left + mapRect.width / 2;
-      const centerY = mapRect.top + mapRect.height / 2;
-      labels.sort((a,b) => {
-        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-        const pa = a.dataset.selected === '1' ? -1e9 : Math.hypot((ra.left+ra.right)/2-centerX,(ra.top+ra.bottom)/2-centerY);
-        const pb = b.dataset.selected === '1' ? -1e9 : Math.hypot((rb.left+rb.right)/2-centerX,(rb.top+rb.bottom)/2-centerY);
-        return pa-pb;
-      });
-      const accepted = [];
-      labels.forEach(el => {
-        const r = el.getBoundingClientRect();
-        const box = {left:r.left-3,right:r.right+3,top:r.top-2,bottom:r.bottom+2};
-        const overlaps = accepted.some(a => !(box.right <= a.left || box.left >= a.right || box.bottom <= a.top || box.top >= a.bottom));
-        if (overlaps) {
-          el.classList.add('xuan-label-overlap');
-        } else if (r.width && r.height && r.right > mapRect.left && r.left < mapRect.right && r.bottom > mapRect.top && r.top < mapRect.bottom) {
-          accepted.push(box);
-        } else {
-          el.classList.add('xuan-label-overlap');
-        }
-      });
-    }));
-  }
-  weatherMap.on('zoomend moveend',syncStationLabelVisibility);
-  window.addEventListener('resize',syncStationLabelVisibility);
-  syncStationLabelVisibility();
-
-  // 測站圓點專用圖層：與第一個網站相同，位於測站標籤上方。
-  weatherMap.createPane('stationDotsPane');
-  weatherMap.getPane('stationDotsPane').style.zIndex = '660';
-  weatherMap.getPane('stationDotsPane').style.pointerEvents = 'auto';
-
-  // 直接顯示每個測站，不進行群聚；使用固定 CSS pixel 圖示，不隨縮放改變大小。
-  stationMarkers = L.layerGroup();
-  stationMarkers.addTo(weatherMap);
-
-  setTimeout(() => weatherMap.invalidateSize(true),500);
+  weatherMap.on('zoomend moveend',()=>{xuanUpdateTownLabels();syncStationLabelVisibility?.()});
+  setTimeout(()=>weatherMap.invalidateSize({pan:false}),300);
+  loadStations().then(()=>drawMarkers()).catch(error=>console.warn('[Xuan Weather] 測站載入失敗',error));
 }
 
 /* 繪製測站 */
