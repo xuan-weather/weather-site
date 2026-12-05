@@ -1458,6 +1458,9 @@ function ensureMapStyles() {
       display:block !important;
       visibility:visible;
     }
+    #xuan-map.xuan-map-zooming .xuan-station-tooltip {
+      visibility:hidden !important;
+    }
     #xuan-map.xuan-show-station-labels .xuan-station-tooltip.xuan-label-overlap {
       visibility:hidden !important;
     }
@@ -1789,17 +1792,19 @@ function initMap() {
 
   weatherMap = L.map('xuan-map', {
     scrollWheelZoom:true,
-    // 更細緻的縮放級距，減少每次縮放的跳動感。
-    zoomSnap:0.1,
-    zoomDelta:0.1,
-    // 滾輪縮放放慢並降低事件密度，讓連續縮放更平順。
-    wheelPxPerZoomLevel:100,
+    // 避免 0.1 級距造成過多中間縮放狀態與圖磚重算。
+    zoomSnap:0.25,
+    zoomDelta:0.5,
+    // 放慢滾輪縮放，減少連續事件造成的繪圖負擔。
+    wheelPxPerZoomLevel:120,
     wheelDebounceTime:40,
-    // 明確啟用 Leaflet 縮放與圖磚淡入動畫。
+    // 保留硬體加速縮放動畫與觸控縮放。
     zoomAnimation:true,
     zoomAnimationThreshold:4,
     fadeAnimation:true,
     markerZoomAnimation:true,
+    touchZoom:true,
+    bounceAtZoomLimits:false,
     preferCanvas:true,
     attributionControl:false,
     zoomControl:false
@@ -1810,7 +1815,12 @@ function initMap() {
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
       maxZoom:18,
-      attribution:'&copy; OpenStreetMap contributors'
+      attribution:'&copy; OpenStreetMap contributors',
+      // 縮放動畫期間不反覆替換圖磚，動畫結束後一次補齊可視範圍。
+      updateWhenZooming:false,
+      updateWhenIdle:true,
+      updateInterval:100,
+      keepBuffer:3
     }
   );
 
@@ -1820,7 +1830,11 @@ function initMap() {
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     {
       maxZoom:19,
-      attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+      attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+      updateWhenZooming:false,
+      updateWhenIdle:true,
+      updateInterval:100,
+      keepBuffer:3
     }
   );
 
@@ -2012,9 +2026,11 @@ function initMap() {
   legendControl.addTo(weatherMap);
   updateMapLegend();
 
-  // 全臺總覽時先隱藏密集標籤；從初始第 7 級開始，需放大約 4 級至第 11 級才顯示。
+  // 全臺總覽時先隱藏密集標籤；僅在縮放結束後整理標籤，避免動畫期間大量 DOM 計算。
+  const mapElement = document.getElementById('xuan-map');
+  let stationLabelLayoutFrame = 0;
+
   function syncStationLabelVisibility() {
-    const mapElement = document.getElementById('xuan-map');
     if (!mapElement) return;
     const show = weatherMap.getZoom() >= 11;
     mapElement.classList.toggle('xuan-show-station-labels',show);
@@ -2022,35 +2038,78 @@ function initMap() {
       mapElement.querySelectorAll('.xuan-station-tooltip').forEach(el => el.classList.remove('xuan-label-overlap'));
       return;
     }
-    // 等待 Leaflet 完成標籤排版，再逐一避開已顯示標籤的範圍。
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (stationLabelLayoutFrame) cancelAnimationFrame(stationLabelLayoutFrame);
+    stationLabelLayoutFrame = requestAnimationFrame(() => {
+      stationLabelLayoutFrame = 0;
       const mapRect = mapElement.getBoundingClientRect();
-      const labels = Array.from(mapElement.querySelectorAll('.xuan-station-tooltip'));
-      labels.forEach(el => el.classList.remove('xuan-label-overlap'));
       const centerX = mapRect.left + mapRect.width / 2;
       const centerY = mapRect.top + mapRect.height / 2;
-      labels.sort((a,b) => {
-        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-        const pa = a.dataset.selected === '1' ? -1e9 : Math.hypot((ra.left+ra.right)/2-centerX,(ra.top+ra.bottom)/2-centerY);
-        const pb = b.dataset.selected === '1' ? -1e9 : Math.hypot((rb.left+rb.right)/2-centerX,(rb.top+rb.bottom)/2-centerY);
-        return pa-pb;
-      });
-      const accepted = [];
+      const labels = Array.from(mapElement.querySelectorAll('.xuan-station-tooltip'));
+      const candidates = [];
+
+      // 每個標籤只讀取一次位置，避免排序時反覆觸發版面計算。
       labels.forEach(el => {
+        el.classList.remove('xuan-label-overlap');
         const r = el.getBoundingClientRect();
-        const box = {left:r.left-3,right:r.right+3,top:r.top-2,bottom:r.bottom+2};
-        const overlaps = accepted.some(a => !(box.right <= a.left || box.left >= a.right || box.bottom <= a.top || box.top >= a.bottom));
-        if (overlaps) {
+        if (!r.width || !r.height || r.right <= mapRect.left || r.left >= mapRect.right ||
+            r.bottom <= mapRect.top || r.top >= mapRect.bottom) {
           el.classList.add('xuan-label-overlap');
-        } else if (r.width && r.height && r.right > mapRect.left && r.left < mapRect.right && r.bottom > mapRect.top && r.top < mapRect.bottom) {
-          accepted.push(box);
+          return;
+        }
+        candidates.push({
+          el,
+          left:r.left-3, right:r.right+3, top:r.top-2, bottom:r.bottom+2,
+          selected:el.dataset.selected === '1',
+          distance:Math.hypot((r.left+r.right)/2-centerX,(r.top+r.bottom)/2-centerY)
+        });
+      });
+
+      // 優先保留選取測站，其餘由畫面中心向外排列。
+      candidates.sort((a,b) => Number(b.selected)-Number(a.selected) || a.distance-b.distance);
+
+      // 使用空間格網檢查標籤重疊，取代原本逐一比對所有已接受標籤的 O(n²) 計算。
+      const cellSize = 96;
+      const buckets = new Map();
+      const cellKeys = box => {
+        const keys = [];
+        const x1=Math.floor(box.left/cellSize), x2=Math.floor(box.right/cellSize);
+        const y1=Math.floor(box.top/cellSize), y2=Math.floor(box.bottom/cellSize);
+        for(let x=x1;x<=x2;x++) for(let y=y1;y<=y2;y++) keys.push(x+','+y);
+        return keys;
+      };
+      candidates.forEach(box => {
+        let overlaps = false;
+        const keys = cellKeys(box);
+        for(const key of keys) {
+          const bucket = buckets.get(key);
+          if(!bucket) continue;
+          for(const other of bucket) {
+            if(!(box.right<=other.left || box.left>=other.right ||
+                 box.bottom<=other.top || box.top>=other.bottom)) {
+              overlaps = true;
+              break;
+            }
+          }
+          if(overlaps) break;
+        }
+        if(overlaps) {
+          box.el.classList.add('xuan-label-overlap');
         } else {
-          el.classList.add('xuan-label-overlap');
+          keys.forEach(key => {
+            if(!buckets.has(key)) buckets.set(key,[]);
+            buckets.get(key).push(box);
+          });
         }
       });
-    }));
+    });
   }
-  weatherMap.on('zoomend moveend',syncStationLabelVisibility);
+
+  // 動畫期間暫時隱藏文字標籤，讓底圖與地圖本體優先保持流暢；圓點不受影響。
+  weatherMap.on('zoomstart',() => mapElement?.classList.add('xuan-map-zooming'));
+  weatherMap.on('zoomend',() => {
+    mapElement?.classList.remove('xuan-map-zooming');
+    syncStationLabelVisibility();
+  });
   window.addEventListener('resize',syncStationLabelVisibility);
   syncStationLabelVisibility();
 
