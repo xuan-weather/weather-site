@@ -1447,12 +1447,13 @@ function ensureMapStyles() {
       padding:1px 4px;
       border-radius:3px;
       color:#fff;
-      font-size:10px;
+      font-size:10px !important;
       font-weight:800;
       line-height:1.25;
       text-shadow:-1px -1px 2px #263342,1px -1px 2px #263342,-1px 1px 2px #263342,1px 1px 2px #263342,0 1px 4px #172536;
+      white-space:nowrap;
     }
-    .xuan-station-label-value { font-size:10px; font-weight:900; }
+    .xuan-station-label-value { font-size:10px !important; font-weight:900; }
     #xuan-map .xuan-station-tooltip { display:none !important; }
     #xuan-map.xuan-show-station-labels .xuan-station-tooltip {
       display:block !important;
@@ -2049,6 +2050,16 @@ stationMarkers = L.layerGroup();
 
   stationMarkers.addTo(weatherMap);
 
+  // 每次縮放完成後重新套用固定 CSS pixel 半徑，確保測站圓點不因縮放而改變大小。
+  weatherMap.on('zoomend', () => {
+    if (!stationMarkers) return;
+    stationMarkers.eachLayer(marker => {
+      if (marker && typeof marker.setStyle === 'function' && Number.isFinite(marker.options.xuanFixedRadius)) {
+        marker.setStyle({ radius: marker.options.xuanFixedRadius });
+      }
+    });
+  });
+
   setTimeout(() => weatherMap.invalidateSize(true),500);
 }
 
@@ -2081,14 +2092,14 @@ function drawMarkers() {
     const value = getMapValue(station);
     const color = getColor(value);
     const selected = station.id === selectedId;
-    const size = selected ? 17 : 11;
+    const fixedRadius = selected ? 8 : 5;
 
-    
-// 直接顯示單一測站圓點，不使用數字圖示或群聚圖示
+    // Leaflet CircleMarker 的 radius 單位為 CSS pixels，固定大小不隨地圖比例縮放。
+    // 直接顯示單一測站圓點，不使用數字圖示或群聚圖示。
     const marker = L.circleMarker(
       [station.lat, station.lon],
       {
-        radius: selected ? 8 : 5,
+        radius: fixedRadius,
         color: '#ffffff',
         weight: 1.5,
         opacity: 1,
@@ -2098,6 +2109,8 @@ function drawMarkers() {
         bubblingMouseEvents: false
       }
     );
+
+    marker.options.xuanFixedRadius = fixedRadius;
 
     const metricUnit = mapMetric === 'rain' ? 'mm' : (mapMetric === 'wind' ? 'm/s' : '°C');
     const metricValue = value === null ? '--' : `${fmt(value,1)} ${metricUnit}`;
