@@ -1789,8 +1789,17 @@ function initMap() {
 
   weatherMap = L.map('xuan-map', {
     scrollWheelZoom:true,
-    zoomSnap:0.25,
-    zoomDelta:0.25,
+    // 更細緻的縮放級距，減少每次縮放的跳動感。
+    zoomSnap:0.1,
+    zoomDelta:0.1,
+    // 滾輪縮放放慢並降低事件密度，讓連續縮放更平順。
+    wheelPxPerZoomLevel:100,
+    wheelDebounceTime:40,
+    // 明確啟用 Leaflet 縮放與圖磚淡入動畫。
+    zoomAnimation:true,
+    zoomAnimationThreshold:4,
+    fadeAnimation:true,
+    markerZoomAnimation:true,
     preferCanvas:true,
     attributionControl:false,
     zoomControl:false
