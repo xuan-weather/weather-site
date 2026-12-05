@@ -1753,23 +1753,20 @@ function getColor(value) {
     return '#F6CBF8';
   }
 
-  if (mapMetric === 'wind' || mapMetric === 'gust') {
-    if (value >= 10) return '#983db5';
-    if (value >= 6) return '#e18b35';
-    if (value >= 3) return '#3289c9';
-    return '#55a987';
+  if (mapMetric === 'wind' || mapMetric === 'gust' || mapMetric === 'aqi') {
+    const max=mapMetric==='wind'?20:mapMetric==='gust'?30:150;
+    const colors=['#08798A','#16899A','#2999A9','#48AAB6','#70C0CA','#A1DCE0','#078F55','#149E5C','#2EAA61','#55B96B','#7BC978','#A0D985','#C1E694','#E5EEA0','#F6E18A','#F5C05D','#F49A30','#EE4C50','#A60026','#7D2691'];
+    return colors[Math.floor(Math.max(0,Math.min(.9999,value/max))*colors.length)];
   }
-  if (mapMetric === 'humidity') {
-    if(value>=90)return '#2563EB';if(value>=75)return '#1597B5';if(value>=60)return '#22A06B';
-    if(value>=40)return '#84CC16';if(value>=20)return '#F59E0B';return '#D97706';
-  }
-  if (mapMetric === 'aqi') {
-    if(value<=20)return '#50B86C';if(value<=40)return '#A8D96C';if(value<=60)return '#F3D35C';
-    if(value<=80)return '#F39B45';if(value<=100)return '#E85D4A';return '#9B2C79';
-  }
-  if(mapMetric==='feels'){
-    if(value<10)return '#247D91';if(value<15)return '#42A6B6';if(value<20)return '#35A66F';
-    if(value<25)return '#A8D982';if(value<30)return '#F2E68A';if(value<35)return '#F5B653';return '#E85B45';
+  if (mapMetric === 'humidity' || mapMetric === 'feels') {
+    const stops=mapMetric==='humidity'
+      ? [[0,'#D97706'],[20,'#F59E0B'],[40,'#FACC15'],[60,'#84CC16'],[75,'#22A06B'],[90,'#1597B5'],[100,'#2563EB']]
+      : [[0,'#247D91'],[5,'#42A6B6'],[10,'#8BD3D8'],[15,'#35A66F'],[20,'#A8D982'],[25,'#F2E68A'],[30,'#F5B653'],[35,'#E85B45'],[40,'#71358E']];
+    const max=mapMetric==='humidity'?100:40,v=Math.max(0,Math.min(max,value));
+    let i=1;while(i<stops.length&&stops[i][0]<v)i++;
+    const [v1,c1]=stops[i-1],[v2,c2]=stops[Math.min(i,stops.length-1)],t=v2===v1?0:(v-v1)/(v2-v1);
+    const rgb=x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)),a=rgb(c1),b=rgb(c2);
+    return '#'+a.map((x,j)=>Math.round(x+(b[j]-x)*t).toString(16).padStart(2,'0')).join('');
   }
   return getCwaTemperatureColor(value);
 }
