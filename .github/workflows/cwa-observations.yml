@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: cwa-observations
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   update-observations:
