@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="台灣火燒雲潛勢預報，整合雲層、降雨與日出日落時段，查看各地晨曦與晚霞機會。">
+<title>火燒雲預報｜台灣晨昏雲彩潛勢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#263850;--muted:#9aabc1;--text:#f3f6fb;--gold:#ffb45c;--cyan:#77d9e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263752 0,#101a2b 42%,var(--bg) 78%);color:var(--text);font-family:'Noto Sans TC',system-ui,sans-serif;min-height:100vh}
+header{max-width:1440px;margin:auto;padding:25px 24px 16px;display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:13px}.logo{width:45px;height:45px;border-radius:15px;background:linear-gradient(145deg,#ffcf85,#f07858 60%,#7e5b9b);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 28px #e9795240}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700}.brand h1{font-size:21px;margin:1px 0 0;letter-spacing:.5px}.updated{font-size:12px;color:var(--muted);text-align:right}
+main{max-width:1440px;margin:auto;padding:0 24px 36px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:10px 0 18px}.intro h2{font-size:clamp(22px,3vw,32px);margin:0 0 7px}.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.control{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;outline:none}.periods{display:flex;background:#111c2d;border:1px solid var(--line);padding:4px;border-radius:12px}.periods button{background:none;color:var(--muted);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}.periods button.active{background:#33445d;color:#fff}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.metric,.panel{background:linear-gradient(145deg,#17253a,#111b2b);border:1px solid var(--line);border-radius:17px}.metric{padding:16px 18px}.metric .label{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:27px;margin-top:4px}.metric small{color:var(--muted);font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,.85fr);gap:14px}.panel{overflow:hidden}.panel-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:12px}.panel-head h3{margin:0;font-size:15px}.panel-head span{color:var(--muted);font-size:11px}#map{height:590px;background:#18283a}.leaflet-container{font-family:inherit;background:#18283a}.leaflet-control-attribution{font-size:9px!important}.score-pin{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:2px solid #ffffffbb;box-shadow:0 3px 14px #0008;font-weight:800;font-size:13px;color:#101827}.map-legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 17px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.rank-list{padding:7px 13px 13px;max-height:590px;overflow:auto}.rank{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 5px;border-bottom:1px solid #26364b}.rank:last-child{border:0}.rank-num{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#24364d;color:#b7c7d9;font-size:12px;font-weight:700}.rank-name{font-size:13px;font-weight:700}.rank-meta{font-size:11px;color:var(--muted);margin-top:3px}.score{font-size:21px;font-weight:800;text-align:right}.score small{font-size:10px;color:var(--muted);font-weight:500}
+.details{margin-top:14px;padding:18px}.details h3{margin:0 0 12px;font-size:15px}.detail-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.detail{background:#0e1929;border:1px solid #24364b;border-radius:12px;padding:12px}.detail label{display:block;color:var(--muted);font-size:11px}.detail b{display:block;font-size:17px;margin-top:5px}.detail p{font-size:10px;color:var(--muted);margin:3px 0 0;line-height:1.5}
+.disclaimer{margin:16px 2px 0;color:#8597ae;font-size:11px;line-height:1.8}.loading{padding:25px;color:var(--muted);font-size:13px}.error{color:#ffb1a2}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#map{height:440px}.rank-list{max-height:420px}.detail-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){header{padding:18px 15px 12px}.brand h1{font-size:17px}.updated{font-size:10px}main{padding:0 13px 25px}.intro{display:block}.controls{margin-top:14px}.summary{grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:12px}.metric strong{font-size:23px}.panel-head{padding:14px}.detail-grid{grid-template-columns:repeat(2,1fr)}#map{height:390px}.periods{flex:1}.periods button{flex:1;padding:8px 9px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">🌇</div><div><div class="eyebrow">TAIWAN SKY WATCH</div><h1>火燒雲預報</h1></div></div><div class="updated" id="updated">正在載入預報資料…</div></header>
+<main>
+<section class="intro"><div><h2>捕捉晨曦與晚霞的絢麗時刻</h2><p>整合雲層結構、降雨條件與日出日落時間，評估各地火燒雲潛勢。<br>分數代表氣象條件的有利程度，並非實際天空保證。</p></div>
+<div class="controls"><select class="control" id="dateSelect" aria-label="預報日期"><option value="0">今天</option><option value="1">明天</option><option value="2">後天</option><option value="3">第 4 天</option><option value="4">第 5 天</option><option value="5">第 6 天</option><option value="6">第 7 天</option></select><div class="periods"><button class="active" data-period="sunset">🌇 日落晚霞</button><button data-period="sunrise">🌅 日出晨曦</button></div></div></section>
+<section class="summary"><div class="metric"><div class="label">全台最佳潛勢</div><strong id="bestScore">--</strong><small id="bestPlace">等待資料</small></div><div class="metric"><div class="label">高潛勢地區</div><strong id="highCount">--</strong><small>潛勢分數 70 分以上</small></div><div class="metric"><div class="label">預報時段</div><strong id="periodTime">--</strong><small id="periodDate">依各地日出日落時間</small></div><div class="metric"><div class="label">資料涵蓋</div><strong id="placeCount">22</strong><small>台灣本島及離島縣市代表點</small></div></section>
+<div class="layout"><section class="panel"><div class="panel-head"><h3>全台火燒雲潛勢地圖</h3><span>點擊地圖標記查看預報</span></div><div id="map"></div><div class="map-legend"><span><i class="dot" style="background:#e85c45"></i>極佳 80–100</span><span><i class="dot" style="background:#f3a34d"></i>良好 60–79</span><span><i class="dot" style="background:#e5cb65"></i>普通 35–59</span><span><i class="dot" style="background:#7193a8"></i>偏低 1–34</span><span><i class="dot" style="background:#536174"></i>無潛勢 0</span></div></section>
+<section class="panel"><div class="panel-head"><h3>🔥 潛勢排行榜</h3><span id="rankLabel">依分數排序</span></div><div class="rank-list" id="rankList"><div class="loading">正在取得各地預報…</div></div></section></div>
+<section class="panel details" id="detailPanel"><h3 id="detailTitle">📍 地區預報詳情</h3><div class="detail-grid" id="detailGrid"><div class="detail"><label>火燒雲潛勢</label><b>等待資料</b></div></div></section>
+<p class="disclaimer">資料來源：Open-Meteo 天氣預報 API（雲量、降雨機率、降雨量及日出日落）。預報分數為本網站依雲層與降雨條件建立的參考指標，雲層高度、雲體厚度、氣膠、地形遮蔽及現場天氣仍會影響實際觀賞效果。預報資料可能隨模式更新而變動。</p>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const places=[
+['基隆市',25.1276,121.7392],['臺北市',25.0375,121.5637],['新北市',25.0169,121.4628],['桃園市',24.9937,121.3010],['新竹市',24.8017,120.9714],['新竹縣',24.8387,121.0177],['苗栗縣',24.5602,120.8214],['臺中市',24.1477,120.6736],['彰化縣',24.0757,120.5444],['南投縣',23.9609,120.9719],['雲林縣',23.7092,120.4313],['嘉義市',23.4801,120.4491],['嘉義縣',23.4518,120.2555],['臺南市',22.9999,120.2269],['高雄市',22.6273,120.3014],['屏東縣',22.5519,120.5487],['宜蘭縣',24.7021,121.7378],['花蓮縣',23.9872,121.6015],['臺東縣',22.7583,121.1444],['澎湖縣',23.5711,119.5793],['金門縣',24.4493,118.3766],['連江縣',26.1605,119.9510]
+];
+const map=L.map('map',{scrollWheelZoom:true}).setView([23.75,120.85],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+let period='sunset',day=0,allData=[],markers=[],selected=null;
+const $=id=>document.getElementById(id);
+const fmtTime=s=>s?new Date(s).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}):'--';
+function color(s){return s>=80?'#e85c45':s>=60?'#f3a34d':s>=35?'#e5cb65':s>0?'#7193a8':'#536174'}
+function scoreAt(h,i,mode,sunrise,sunset){
+ const t=new Date(h.time[i]),rise=new Date(sunrise),set=new Date(sunset);
+ const diffRise=(t-rise)/60000,diffSet=(t-set)/60000;
+ const inWindow=mode==='sunrise'?diffRise>=-35&&diffRise<=65:diffSet>=-75&&diffSet<=-35;
+ if(!inWindow)return 0;
+ const high=h.cloud_cover_high?.[i]??0,mid=h.cloud_cover_mid?.[i]??0,low=h.cloud_cover_low?.[i]??0;
+ const pop=h.precipitation_probability?.[i]??0,rain=h.precipitation?.[i]??0;
+ const upper=(high*.55+mid*.45);
+ const cloudFit=Math.max(0,100-Math.abs(upper-68)*1.55);
+ const lowPenalty=Math.max(0,low-28)*1.35;
+ const rainPenalty=pop*.58+Math.min(rain*12,30);
+ const total=Math.round(Math.max(0,Math.min(100,cloudFit-lowPenalty-rainPenalty)));
+ return {score:total,high,mid,low,pop,rain,time:h.time[i],sunrise,sunset,diff:mode==='sunrise'?Math.round(diffRise):Math.round(diffSet)};
+}
+function pickForecast(hourly,dayIndex,mode,daily){
+ const date=daily.time[dayIndex],sunrise=daily.sunrise[dayIndex],sunset=daily.sunset[dayIndex];
+ let best={score:0,high:0,mid:0,low:0,pop:0,rain:0,time:null,sunrise,sunset,diff:0};
+ for(let i=0;i<hourly.time.length;i++){
+  if(!hourly.time[i].startsWith(date))continue;
+  const x=scoreAt(hourly,i,mode,sunrise,sunset);
+  if(x&&x.score>best.score)best=x;
+ }
+ return best;
+}
+async function loadPlace(p){
+ const url=new URL('https://api.open-meteo.com/v1/forecast');
+ url.search=new URLSearchParams({latitude:p[1],longitude:p[2],hourly:'cloud_cover_high,cloud_cover_mid,cloud_cover_low,precipitation_probability,precipitation',daily:'sunrise,sunset',forecast_days:'7',timezone:'Asia/Taipei'}).toString();
+ const res=await fetch(url);if(!res.ok)throw Error('weather api '+res.status);
+ return {name:p[0],lat:p[1],lon:p[2],data:await res.json()};
+}
+function makeDetails(item){
+ const f=item.forecast;
+ $('detailTitle').textContent='📍 '+item.name+'｜'+(period==='sunset'?'日落晚霞':'日出晨曦')+'預報';
+ const rows=[['火燒雲潛勢',f.score+' 分',f.score>=70?'條件較有利':f.score>=35?'條件普通':'條件偏低'],['日出時間',fmtTime(f.sunrise),'當地天文日出'],['日落時間',fmtTime(f.sunset),'當地天文日落'],['高雲量',f.high+'%','高層雲覆蓋比例'],['中雲量',f.mid+'%','中層雲覆蓋比例'],['低雲量',f.low+'%','低層雲可能遮蔽天空'],['降雨機率',f.pop+'%','預報時段附近'],['預報降雨',f.rain+' mm','預報時段附近']];
+ $('detailGrid').innerHTML=rows.map(r=>'<div class="detail"><label>'+r[0]+'</label><b>'+r[1]+'</b><p>'+r[2]+'</p></div>').join('');
+}
+function render(){
+ const rows=allData.map(x=>({...x,forecast:pickForecast(x.data.hourly,day,period,x.data.daily)})).sort((a,b)=>b.forecast.score-a.forecast.score);
+ const valid=rows.filter(x=>x.forecast.score>0);
+ $('bestScore').textContent=valid.length?valid[0].forecast.score+' 分':'0 分';
+ $('bestPlace').textContent=valid.length?valid[0].name+'｜'+(period==='sunset'?'日落':'日出'):'目前沒有符合晨昏時段的資料';
+ $('highCount').textContent=rows.filter(x=>x.forecast.score>=70).length+' 處';
+ $('periodTime').textContent=period==='sunset'?'日落前 75–35 分':'日出前 35–後 65 分';
+ $('periodDate').textContent=rows[0]?.forecast.sunset?new Date(rows[0].forecast.sunset).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}):'依各地日出日落時間';
+ $('rankLabel').textContent=(day===0?'今日':day===1?'明日':(day+1)+'日後')+'｜'+(period==='sunset'?'晚霞':'晨曦');
+ $('rankList').innerHTML=rows.map((x,i)=>'<div class="rank" data-name="'+x.name+'"><div class="rank-num">'+(i+1)+'</div><div><div class="rank-name">'+x.name+'</div><div class="rank-meta">'+(x.forecast.score?'日出 '+fmtTime(x.forecast.sunrise)+' · 日落 '+fmtTime(x.forecast.sunset):'非有效晨昏時段／無可用潛勢')+'</div></div><div class="score" style="color:'+color(x.forecast.score)+'">'+x.forecast.score+'<small> 分</small></div></div>').join('');
+ document.querySelectorAll('.rank').forEach(el=>el.addEventListener('click',()=>{const item=rows.find(x=>x.name===el.dataset.name);if(item){selected=item;makeDetails(item);map.setView([item.lat,item.lon],9)}}));
+ markers.forEach(m=>map.removeLayer(m));markers=[];
+ rows.forEach(x=>{const s=x.forecast.score;const icon=L.divIcon({className:'',html:'<div class="score-pin" style="background:'+color(s)+'">'+s+'</div>',iconSize:[42,42],iconAnchor:[21,21]});const m=L.marker([x.lat,x.lon],{icon}).addTo(map).bindTooltip(x.name+' '+s+'分');m.on('click',()=>{selected=x;makeDetails(x)});markers.push(m)});
+ if(!selected||!rows.some(x=>x.name===selected.name))selected=rows[0];
+ if(selected){selected=rows.find(x=>x.name===selected.name)||rows[0];makeDetails(selected)}
+}
+async function init(){
+ try{
+  const results=await Promise.allSettled(places.map(loadPlace));
+  allData=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  const failed=results.length-allData.length;
+  if(!allData.length)throw Error('目前無法取得天氣資料，請稍後重試。');
+  $('placeCount').textContent=allData.length;
+  $('updated').textContent='資料更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+(failed?'｜'+failed+' 處暫時無資料':'');
+  render();
+ }catch(e){$('rankList').innerHTML='<div class="loading error">'+e.message+'</div>';$('updated').textContent='資料載入失敗'}
+}
+document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));selected=null;if(allData.length)render()}));
+$('dateSelect').addEventListener('change',e=>{day=Number(e.target.value);selected=null;if(allData.length)render()});
+init();
+</script></body></html>
