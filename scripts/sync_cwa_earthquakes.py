@@ -70,6 +70,29 @@ def intensity_rank(value):
              "5弱": 5.1, "5強": 5.2, "6弱": 6.1, "6強": 6.2, "7": 7}
     return ranks.get(text)
 
+def collect_intensity_areas(obj):
+    areas = {}
+    def visit(node):
+        if isinstance(node, dict):
+            normalized = {norm(key): value for key, value in node.items()}
+            raw = normalized.get("areaintensity")
+            rank = intensity_rank(raw)
+            if rank is not None:
+                area = normalized.get("countyname") or normalized.get("areadesc") or normalized.get("areaname") or ""
+                area = str(area).strip()
+                if area:
+                    current = areas.get(area)
+                    if current is None or rank > intensity_rank(current["intensity"]):
+                        areas[area] = {"area": area, "intensity": str(raw).strip().replace("級", "") + "級"}
+            for value in node.values():
+                if isinstance(value, (dict, list)):
+                    visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+    visit(obj)
+    return sorted(areas.values(), key=lambda item: item["area"])
+
 def collect_max_intensity(obj):
     candidates = []
     def visit(node):
@@ -136,6 +159,7 @@ def parse_event(container, dataset):
         "depthKm": round(depth, 1) if depth is not None else None,
         "location": str(location or "震央附近"),
         "maxIntensity": str(intensity or ""),
+        "intensityAreas": collect_intensity_areas(container),
         "sourceDataset": dataset,
         "sourceType": "顯著有感地震" if dataset == "E-A0015-001" else "小區域有感地震",
     }
