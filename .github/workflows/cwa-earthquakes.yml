@@ -9,6 +9,7 @@ on:
       - ".github/workflows/cwa-earthquakes.yml"
       - "scripts/sync_cwa_earthquakes.py"
       - "map.html"
+      - "data/cwa-earthquakes.json"
 permissions:
   contents: write
 concurrency:
